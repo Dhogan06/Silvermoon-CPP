@@ -1,7 +1,16 @@
 cmake_minimum_required(VERSION 3.14)
 project(NewProject)
 
-# 5. Define your executable target
-add_executable(app src/main.cpp)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
 
-link_libraries()
+add_subdirectory(vendored/SDL EXCLUDE_FROM_ALL)
+
+add_executable(game)
+
+target_sources(game
+    PRIVATE
+        src/main.cpp
+)
+
+target_link_libraries(game PRIVATE SDL3::SDL3)
