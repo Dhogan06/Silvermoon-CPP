@@ -35,10 +35,10 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(SDL3 SDL3_ttf)
 add_executable(Silvermoon)
 
-target_sources(game
+target_sources(Silvermoon
     PRIVATE
         src/main.cpp
         src/player.cpp
 )
 
-target_link_libraries(game PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
+target_link_libraries(Silvermoon PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
