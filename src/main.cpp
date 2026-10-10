@@ -41,6 +41,8 @@ TTF_Font* pixelify12;
 TTF_Font* pixelify24;
 TTF_Font* pixelify48;
 
+int health = 100;
+
 class Tile
 {
     public:
@@ -120,6 +122,39 @@ class StartMenuLayer : public Layer
     float m_timer;
 };
 
+class UILayer : public Layer
+{
+   public:
+    void update(double deltaTime) override
+    {
+        m_timer += 1 * deltaTime;
+        if (m_timer > 2)
+        {
+            health -= 5;
+            m_timer = 0;
+            std::cout << "health: " << health << std::endl;
+        }
+    }
+    void render() override
+    {
+        {
+            SDL_FRect rect = {50, 50, 200, 20};
+            SDL_Color color = {255, 0, 0, 255};
+            SDL_SetRenderDrawColor(renderer, color.r, color.g, color.g, color.a);
+            SDL_RenderFillRect(renderer, &rect);
+        }
+        {
+            int w = 200 * health / 100;
+            SDL_FRect rect = {50, 50, (float)w, 20};
+            SDL_Color color = {0, 255, 0, 255};
+            SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+            SDL_RenderFillRect(renderer, &rect);
+        }
+    }
+   private:
+    float m_timer;
+};
+
 class WorldLayer : public Layer
 {
    public:
@@ -131,20 +166,19 @@ class WorldLayer : public Layer
     }
     void render() override
     {
-        for (int y = 0; y < std::size(map); y++)
-        {
-            for (int x = 0; x < std::size(map[y]); x++)
-            {
-                map[y][x]->render();
-            }
-        }
+        // for (int y = 0; y < std::size(map); y++)
+        // {
+        //     for (int x = 0; x < std::size(map[y]); x++)
+        //     {
+        //         map[y][x]->render();
+        //     }
+        // }
         player->render(renderer);
     }
 };
 
 void setupLayers()
 {
-    // activeLayers.push_back(std::make_unique<WorldLayer>());
     activeLayers["Main"] = std::make_unique<StartMenuLayer>();
 }
 
@@ -195,6 +229,7 @@ void proccessEvents()
                 {
                     if(event.key.key == SDLK_SPACE)
                     {
+                        activeLayers["UI"] = std::make_unique<UILayer>();
                         activeLayers["Main"]->replace(std::make_unique<WorldLayer>());
                     }
                 }
