@@ -29,7 +29,6 @@ FetchContent_Declare(
     GIT_TAG        "release-3.2.0"
     OVERRIDE_FIND_PACKAGE
     SOURCE_DIR     "${CMAKE_CURRENT_SOURCE_DIR}/vendored/SDL_ttf"
-    # GIT_SUBMODULES_RECURSIVE ON
 )
 
 FetchContent_MakeAvailable(SDL3 SDL3_ttf)
@@ -39,6 +38,7 @@ target_sources(Silvermoon
     PRIVATE
         src/main.cpp
         src/player.cpp
+        src/layers.cpp
 )
 
 target_link_libraries(Silvermoon PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)

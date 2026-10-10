@@ -20,8 +20,9 @@
 #include <vector>
 #include <memory>
 
-#include "player.hpp"
+#include "layers.hpp"
 #include "keybinds.hpp"
+#include "player.hpp"
 
 struct
 {
@@ -29,7 +30,7 @@ struct
     int h = 600;
 } windowContext;
 
-const char title[] = "Game";
+const char title[] = "Silvermoon";
 bool isRunning;
 SDL_Window* window;
 SDL_Renderer* renderer;
@@ -67,15 +68,6 @@ class Tile
 std::shared_ptr<Tile> map[50][50];
 Player* player = new Player(50, 50);
 
-class Layer
-{
-   public:
-    Layer() {}
-    virtual ~Layer() = default;
-    virtual void update(double deltaTime) = 0;
-    virtual void render() = 0;
-};
-
 class StartMenuLayer : public Layer
 {
    public:
@@ -83,7 +75,7 @@ class StartMenuLayer : public Layer
     ~StartMenuLayer() override {}
     void update(double deltaTime) override
     {
-
+        
     }
     void render() override
     {
@@ -97,6 +89,8 @@ class StartMenuLayer : public Layer
         TTF_DrawRendererText(text, x, y);
         TTF_DestroyText(text);
     }
+   private:
+    float m_timer;
 };
 
 class WorldLayer : public Layer
@@ -120,9 +114,6 @@ class WorldLayer : public Layer
         player->render(renderer);
     }
 };
-
-
-std::vector<std::unique_ptr<Layer>> activeLayers;
 
 void setupLayers()
 {
