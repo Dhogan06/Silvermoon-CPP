@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
-#include <vector>
+#include <unordered_map>
+#include <string>
 
 class Layer
 {
@@ -12,4 +13,4 @@ class Layer
     std::unique_ptr<Layer> replace(std::unique_ptr<Layer> layer);
 };
 
-inline std::vector<std::unique_ptr<Layer>> activeLayers;
+inline std::unordered_map<std::string, std::unique_ptr<Layer>> activeLayers;

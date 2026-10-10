@@ -1,7 +1,6 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include <unordered_map>
-#include "SDL3/SDL_events.h"
 
 struct Keybind
 {

@@ -20,6 +20,7 @@
 #include <vector>
 #include <memory>
 
+#include "SDL3/SDL_keycode.h"
 #include "layers.hpp"
 #include "keybinds.hpp"
 #include "player.hpp"
@@ -32,9 +33,11 @@ struct
 
 const char title[] = "Silvermoon";
 bool isRunning;
+bool isStarted;
 SDL_Window* window;
 SDL_Renderer* renderer;
 TTF_TextEngine* textEngine;
+TTF_Font* pixelify12;
 TTF_Font* pixelify24;
 TTF_Font* pixelify48;
 
@@ -79,15 +82,39 @@ class StartMenuLayer : public Layer
     }
     void render() override
     {
-        int x, y, w, h;
-        TTF_Text* text = TTF_CreateText(textEngine, pixelify48, "Start Menu", 0);
-        TTF_GetTextSize(text, &w, &h);
-        SDL_Color color = {255, 255, 255, 255};
-        TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
-        x = windowContext.w/2 - w/2;
-        y = 50;
-        TTF_DrawRendererText(text, x, y);
-        TTF_DestroyText(text);
+        {
+            int x, y, w, h;
+            TTF_Text* text = TTF_CreateText(textEngine, pixelify48, "Silvermoon", 0);
+            TTF_GetTextSize(text, &w, &h);
+            SDL_Color color = {255, 255, 255, 255};
+            TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+            x = windowContext.w/2 - w/2;
+            y = 50;
+            TTF_DrawRendererText(text, x, y);
+            TTF_DestroyText(text);
+        }
+        {
+            int x, y, w, h;
+            TTF_Text* text = TTF_CreateText(textEngine, pixelify12, "Created by: Dylan Hogan", 0);
+            TTF_GetTextSize(text, &w, &h);
+            SDL_Color color = {255, 255, 255, 255};
+            TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+            x = windowContext.w/2 - w/2;
+            y = 100;
+            TTF_DrawRendererText(text, x, y);
+            TTF_DestroyText(text);
+        }
+        {
+            int x, y, w, h;
+            TTF_Text* text = TTF_CreateText(textEngine, pixelify24, "Press Space to Start!", 0);
+            TTF_GetTextSize(text, &w, &h);
+            SDL_Color color = {255, 255, 255, 255};
+            TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+            x = windowContext.w/2 - w/2;
+            y = windowContext.h/2 - h/2;
+            TTF_DrawRendererText(text, x, y);
+            TTF_DestroyText(text);
+        }
     }
    private:
     float m_timer;
@@ -118,7 +145,7 @@ class WorldLayer : public Layer
 void setupLayers()
 {
     // activeLayers.push_back(std::make_unique<WorldLayer>());
-    activeLayers.push_back(std::make_unique<StartMenuLayer>());
+    activeLayers["Main"] = std::make_unique<StartMenuLayer>();
 }
 
 void setupMap()
@@ -164,6 +191,13 @@ void proccessEvents()
             }
             case SDL_EVENT_KEY_UP:
             {
+                if (!isStarted)
+                {
+                    if(event.key.key == SDLK_SPACE)
+                    {
+                        activeLayers["Main"]->replace(std::make_unique<WorldLayer>());
+                    }
+                }
                 unsigned int key = event.key.key;
                 if (keybinds.count(key) > 0)
                 {
@@ -215,6 +249,14 @@ int main(int argc, char* argv[])
         return -1;
     }
 
+    pixelify12 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 12);
+    if (!pixelify12)
+    {
+        std::cerr << "Error: Font Could not be loaded!" << std::endl
+                  << SDL_GetError() << std::endl;
+        return -1;
+    }
+
     pixelify24 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 24);
     if (!pixelify24)
     {
@@ -249,7 +291,7 @@ int main(int argc, char* argv[])
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
 
-        for (std::unique_ptr<Layer> &layer : activeLayers)
+        for (const auto& [_, layer] : activeLayers)
         {
             layer->update(deltaTime);
             layer->render();
@@ -260,6 +302,7 @@ int main(int argc, char* argv[])
     }
 
     delete player;
+    TTF_CloseFont(pixelify12);
     TTF_CloseFont(pixelify24);
     TTF_CloseFont(pixelify48);
     TTF_DestroyRendererTextEngine(textEngine);
