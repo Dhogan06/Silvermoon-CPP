@@ -13,14 +13,18 @@
 
 #include <chrono>
 #include <cstddef>
+#include <cstdlib>
+#include <ctime>
 #include <iostream>
 #include <iterator>
 #include <memory>
 #include <ostream>
+#include <time.h>
 #include <unordered_map>
 #include <vector>
 
 #include "SDL3/SDL_keycode.h"
+#include "entity.hpp"
 #include "keybinds.hpp"
 #include "layers.hpp"
 #include "player.hpp"
@@ -63,36 +67,43 @@ private:
   SDL_Color m_color;
 };
 
-class Enemy {
+class Enemy : public Entity
+{
 public:
-  Enemy(float x, float y) : m_x(x), m_y(y) {}
+  Enemy(float x, float y) : Entity(x, y) {}
   ~Enemy() = default;
-  void update(double deltaTime) {
-    m_x += m_vel.x * deltaTime;
-    m_y += m_vel.y * deltaTime;
-    if (m_x < 0 || m_x + m_w > windowContext.w) {
-      m_vel.x *= -1;
+  void update(double deltaTime) override
+  {
+    EntityTransform et = getTransform();
+    et.x += et.vel.x * deltaTime;
+    et.y += et.vel.y * deltaTime;
+    if (et.x < 0 || et.x + et.w > windowContext.w) {
+      et.vel.x *= -1;
     }
-    if (m_y < 0 || m_y + m_h > windowContext.h) {
-      m_vel.y *= -1;
+    if (et.y < 0 || et.y + et.h > windowContext.h) {
+      et.vel.y *= -1;
+    }
+
+    m_timer += 1 * deltaTime;
+    if (m_timer > 5)
+    {
+      et.vel.x = (float)(std::rand() % 1000);
+      et.vel.y = (float)(std::rand() % 1000);
+      std::cout << et.vel.x << std::endl
+                << et.vel.y << std::endl;
+      m_timer = 0;
     }
   }
-  void render() {
-    SDL_FRect rect = {m_x, m_y, m_w, m_h};
+  void render(SDL_Renderer* renderer) override
+  {
+    EntityTransform et = getTransform();
+    SDL_FRect rect = {et.x, et.y, et.w, et.h};
     SDL_Color color = {255, 255, 0, 255};
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
     SDL_RenderFillRect(renderer, &rect);
   }
-
 private:
-  float m_x;
-  float m_y;
-  float m_w = 32;
-  float m_h = 32;
-  struct {
-    float x = 100;
-    float y = 100;
-  } m_vel;
+  float m_timer;
 };
 
 std::shared_ptr<Tile> map[50][50];
@@ -186,9 +197,9 @@ public:
     //         map[y][x]->render();
     //     }
     // }
-    enemy1->render();
-    enemy2->render();
-    enemy3->render();
+    enemy1->render(renderer);
+    enemy2->render(renderer);
+    enemy3->render(renderer);
     player->render(renderer);
   }
 };
@@ -298,6 +309,8 @@ int main(int argc, char *argv[]) {
               << SDL_GetError() << std::endl;
     return -1;
   }
+
+  std::srand(std::time({}));
 
   setupKeybinds();
   setupMap();
