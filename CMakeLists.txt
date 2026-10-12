@@ -21,6 +21,8 @@ FetchContent_Declare(
     SOURCE_DIR     "${CMAKE_CURRENT_SOURCE_DIR}/vendored/SDL"
 )
 
+# Crucial for SDL_ttf: This tells it to build its own bundled dependencies (like FreeType) 
+# instead of looking for host system Linux library versions during cross-compilation.
 set(SDLTTF_VENDORED ON CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
@@ -32,6 +34,7 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(SDL3 SDL3_ttf)
+
 add_executable(Silvermoon)
 
 target_sources(Silvermoon
@@ -42,3 +45,14 @@ target_sources(Silvermoon
 )
 
 target_link_libraries(Silvermoon PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
+
+# --- Windows Cross-Compilation Options ---
+if(MINGW)
+    # Statically links standard C/C++ runtime engines so the application 
+    # doesn't crash on Windows due to missing Linux-host DLL dependencies.
+    target_link_options(Silvermoon PRIVATE -static -static-libgcc -static-libstdc++)
+    
+    # Optional: Un-comment the line below if you want to hide the Windows console window 
+    # background pop-up when launching your graphical SDL game application.
+    # target_link_options(Silvermoon PRIVATE -mwindows)
+endif()
