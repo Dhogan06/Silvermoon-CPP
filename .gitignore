@@ -6,4 +6,5 @@ Makefile
 .clang-format
 vendored
 .cache
-build-windows
+build_windows
+build_linux

@@ -7,52 +7,37 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
+# --- 1. Load User Configurations (Updated path) ---
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/project-config.cmake")
+    include(cmake/project-config.cmake)
+else()
+    message(FATAL_ERROR "Configuration file 'cmake/project-config.cmake' missing!")
+endif()
 
-include(FetchContent)
-set(FETCHCONTENT_QUIET OFF)
+# --- 2. Load Build Configuration Modules ---
+include(cmake/build-profiles.cmake)
 
-FetchContent_Declare(
-    SDL3
-    GIT_REPOSITORY "https://github.com/libsdl-org/SDL.git"
-    GIT_TAG        "release-3.2.0"
-    OVERRIDE_FIND_PACKAGE
-    SOURCE_DIR     "${CMAKE_CURRENT_SOURCE_DIR}/vendored/SDL"
-)
+# --- 3. Gather Dependencies via FetchContent ---
+include(cmake/dependencies.cmake)
 
-# Crucial for SDL_ttf: This tells it to build its own bundled dependencies (like FreeType) 
-# instead of looking for host system Linux library versions during cross-compilation.
-set(SDLTTF_VENDORED ON CACHE BOOL "" FORCE)
-
-FetchContent_Declare(
-    SDL3_ttf
-    GIT_REPOSITORY "https://github.com/libsdl-org/SDL_ttf.git"
-    GIT_TAG        "release-3.2.0"
-    OVERRIDE_FIND_PACKAGE
-    SOURCE_DIR     "${CMAKE_CURRENT_SOURCE_DIR}/vendored/SDL_ttf"
-)
-
-FetchContent_MakeAvailable(SDL3 SDL3_ttf)
-
+# --- 4. Target Generation & Link Mappings ---
 add_executable(Silvermoon)
 
 target_sources(Silvermoon
     PRIVATE
-        src/main.cpp
-        src/player.cpp
-        src/layers.cpp
+        ${SILVERMOON_SOURCES}
 )
 
-target_link_libraries(Silvermoon PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
-
-# --- Windows Cross-Compilation Options ---
-if(MINGW)
-    # Statically links standard C/C++ runtime engines so the application 
-    # doesn't crash on Windows due to missing Linux-host DLL dependencies.
-    target_link_options(Silvermoon PRIVATE -static -static-libgcc -static-libstdc++)
-    
-    # Optional: Un-comment the line below if you want to hide the Windows console window 
-    # background pop-up when launching your graphical SDL game application.
-    # target_link_options(Silvermoon PRIVATE -mwindows)
+if(SILVERMOON_STATIC)
+    target_link_libraries(Silvermoon PRIVATE SDL3::SDL3-static SDL3_ttf::SDL3_ttf)
+else()
+    target_link_libraries(Silvermoon PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
 endif()
+
+if(MINGW)
+    target_link_options(Silvermoon PRIVATE -static -static-libgcc -static-libstdc++)
+    target_link_options(Silvermoon PRIVATE -mwindows)
+endif()
+
+# --- 5. Mount Script Utilities & Hooks ---
+include(cmake/targets.cmake)

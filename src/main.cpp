@@ -9,7 +9,6 @@
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include <X11/X.h>
 
 #include <chrono>
 #include <cstddef>
