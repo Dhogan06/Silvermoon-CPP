@@ -6,13 +6,12 @@
 add_custom_command(
     TARGET Silvermoon POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/${ASSETS_DIR_NAME}"
+        "${CMAKE_SOURCE_DIR}/${ASSETS_DIR_NAME}"
         "$<TARGET_FILE_DIR:Silvermoon>/${ASSETS_DIR_NAME}"
     COMMENT "Copying game assets to the target executable directory..."
 )
 
 # 2. Windows-Specific Dependency Gathering (Simplified Logic)
-# We use a standard IF check here instead of generator expressions to avoid shell syntax errors.
 if(MINGW AND NOT SILVERMOON_STATIC)
     add_custom_command(
         TARGET Silvermoon POST_BUILD
@@ -20,8 +19,8 @@ if(MINGW AND NOT SILVERMOON_STATIC)
             $<TARGET_FILE:SDL3::SDL3>
             $<TARGET_FILE_DIR:Silvermoon>/$<TARGET_FILE_NAME:SDL3::SDL3>
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:SDL3_ttf::SDL3_ttf>
-            $<TARGET_FILE_DIR:Silvermoon>/$<TARGET_FILE_NAME:SDL3_ttf::SDL3_ttf>
+            $<TARGET_FILE:SDL3_ttf::SDL3_ttf-shared>
+            $<TARGET_FILE_DIR:Silvermoon>/$<TARGET_FILE_NAME:SDL3_ttf::SDL3_ttf-shared>
         COMMENT "Gathering runtime DLL files into Windows target bundle structure..."
     )
 endif()

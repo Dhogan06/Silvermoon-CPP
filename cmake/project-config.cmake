@@ -2,26 +2,32 @@
 #  SILVERMOON USER CONFIGURATION PROFILE
 # ==============================================================================
 
+# --- Game Version Metadata ---
+set(SILVERMOON_VERSION_MAJOR 0)
+set(SILVERMOON_VERSION_MINOR 2)
+set(SILVERMOON_VERSION_PATCH 0)
+set(SILVERMOON_VERSION_STRING "0.2.0-beta")
+
 # --- Build Modes ---
 set(SILVERMOON_STATIC OFF)
 
-# --- Project Source Files (Manual List) ---
-set(SILVERMOON_SOURCES
-    src/main.cpp
-    src/player.cpp
-    src/layers.cpp
-)
+# --- SDL3 Engine Core Subsystem Switches ---
+set(SILVERMOON_SDL_AUDIO    ON)
+set(SILVERMOON_SDL_VIDEO    ON)
+set(SILVERMOON_SDL_RENDER   ON)
+set(SILVERMOON_SDL_GAMEPAD  OFF)
+set(SILVERMOON_SDL_JOYSTICK OFF)
+set(SILVERMOON_SDL_HAPTIC   OFF)
+set(SILVERMOON_SDL_CAMERA   OFF)
+set(SILVERMOON_SDL_SENSOR   OFF)
 
-# --- Dependency Versions & Repositories ---
+# --- Dependency Versions ---
 set(SDL_VERSION "release-3.2.0")
-set(SDL_REPO    "https://github.com/libsdl-org/SDL.git")
-
 set(SDL_TTF_VERSION "release-3.2.0")
-set(SDL_TTF_REPO    "https://github.com/libsdl-org/SDL_ttf.git")
+set(GOOGLE_TEST_VERSION "v1.18.0")
 
 # --- Project Paths & Structures ---
 set(ASSETS_DIR_NAME "assets")
-# Changed to CMAKE_SOURCE_DIR to keep 'vendored/' out of the cmake folder
 set(SOURCE_VENDORED_DIR "${CMAKE_SOURCE_DIR}/vendored")
 
 # --- Binary Target Folder Custom Names ---

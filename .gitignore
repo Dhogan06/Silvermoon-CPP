@@ -8,3 +8,8 @@ vendored
 .cache
 build_windows
 build_linux
+compile_commands.json
+build_linux_debug
+build_window_debug
+build_linux_release
+build_window_release

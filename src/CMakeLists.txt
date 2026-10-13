@@ -1,0 +1,43 @@
+# Define the executable using the exact target name expected by your post-build utilities
+# Generate the C++ version header from the template file
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/version.hpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/version.hpp
+    @ONLY
+)
+
+add_executable(Silvermoon
+    main.cpp
+    player.cpp
+    layers.cpp
+)
+
+# Tell the compiler and clangd where to find your workspace headers
+target_include_directories(Silvermoon 
+    PRIVATE 
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_BINARY_DIR}
+)
+
+# Use the exact exported targets provided by SDL3 FetchContent
+if(SILVERMOON_STATIC)
+    target_link_libraries(Silvermoon 
+        PRIVATE 
+            SDL3::SDL3-static 
+            SDL3_ttf::SDL3_ttf-static
+    )
+else()
+    target_link_libraries(Silvermoon 
+        PRIVATE 
+            SDL3::SDL3 
+            SDL3_ttf::SDL3_ttf-shared
+    )
+endif()
+
+# Apply Windows compiler fixes if targeting MinGW cross-compilation
+if(MINGW)
+    target_link_options(Silvermoon PRIVATE -static -static-libgcc -static-libstdc++)
+    target_link_options(Silvermoon PRIVATE -mwindows)
+endif()
+
+include(${CMAKE_SOURCE_DIR}/cmake/targets.cmake)

@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
 project(Silvermoon)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
@@ -14,30 +13,31 @@ else()
     message(FATAL_ERROR "Configuration file 'cmake/project-config.cmake' missing!")
 endif()
 
+# Force compilation database generation for kylin-clangd
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # --- 2. Load Build Configuration Modules ---
 include(cmake/build-profiles.cmake)
 
 # --- 3. Gather Dependencies via FetchContent ---
 include(cmake/dependencies.cmake)
 
-# --- 4. Target Generation & Link Mappings ---
-add_executable(Silvermoon)
+# --- 4. Descend into Project Directories ---
+# This transfers target generation logic down into your 'src' folder
+add_subdirectory(src)
 
-target_sources(Silvermoon
-    PRIVATE
-        ${SILVERMOON_SOURCES}
-)
-
-if(SILVERMOON_STATIC)
-    target_link_libraries(Silvermoon PRIVATE SDL3::SDL3-static SDL3_ttf::SDL3_ttf)
-else()
-    target_link_libraries(Silvermoon PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
+# --- 5. Mount Testing Suite ---
+option(BUILD_TESTING "Build the test suite" ON)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
 
-if(MINGW)
-    target_link_options(Silvermoon PRIVATE -static -static-libgcc -static-libstdc++)
-    target_link_options(Silvermoon PRIVATE -mwindows)
-endif()
+# --- 6. Mount Script Utilities & Hooks ---
+# include(cmake/targets.cmake)
 
-# --- 5. Mount Script Utilities & Hooks ---
-include(cmake/targets.cmake)
+# --- 7. Post-Configure Automation Hook ---
+# Moving this to the very bottom ensures the file actually exists before we copy it
+if(EXISTS "${CMAKE_BINARY_DIR}/compile_commands.json")
+    file(COPY "${CMAKE_BINARY_DIR}/compile_commands.json" DESTINATION "${CMAKE_SOURCE_DIR}")
+endif()
