@@ -3,7 +3,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
 
-#include "keybinds.hpp"
+#include "util/keybinds.hpp"
 #include "entity.hpp"
 
 void Player::movement(double deltaTime)

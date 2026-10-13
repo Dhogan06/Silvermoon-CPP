@@ -30,6 +30,7 @@ if(NOT MINGW)
     add_custom_target(run
         COMMAND "$<TARGET_FILE:Silvermoon>"
         DEPENDS Silvermoon
+        WORKING_DIRECTORY "$<TARGET_FILE_DIR:Silvermoon>"
         COMMENT "Launching Silvermoon..."
     )
 endif()

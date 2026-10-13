@@ -19,111 +19,27 @@
 #include <iterator>
 #include <memory>
 #include <ostream>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "SDL3/SDL_keycode.h"
-#include "entity.hpp"
-#include "keybinds.hpp"
-#include "layers.hpp"
-#include "player.hpp"
+#include "entity/player.hpp"
+#include "entity/enemy.hpp"
+#include "layers/layers.hpp"
+#include "tile/tile.hpp"
+#include "util/keybinds.hpp"
+#include "util/context.hpp"
+#include "metadata.hpp"
 
-struct
-{
-	int w = 800;
-	int h = 600;
-} windowContext;
-
-const char title[] = "Silvermoon";
-bool isRunning;
 bool isStarted;
-SDL_Window *window;
-SDL_Renderer *renderer;
+Context& context = Context::get();
 TTF_TextEngine *textEngine;
 TTF_Font *pixelify12;
 TTF_Font *pixelify24;
 TTF_Font *pixelify48;
 
 int health = 100;
-
-class Tile
-{
-   public:
-	Tile(
-		float x,
-		float y)
-		: m_x(x)
-		, m_y(y)
-	{
-	}
-	~Tile() = default;
-	void setColor(SDL_Color color)
-	{
-		m_color = color;
-	}
-	void update(double deltaTime) {}
-	void render()
-	{
-		SDL_FRect rect{ .x = m_x, .y = m_y, .w = m_w, .h = m_h };
-		SDL_SetRenderDrawColor(renderer, m_color.r, m_color.g, m_color.b, m_color.a);
-		SDL_RenderFillRect(renderer, &rect);
-	}
-
-   private:
-	float m_x;
-	float m_y;
-	float m_w = 32;
-	float m_h = 32;
-	SDL_Color m_color;
-};
-
-class Enemy : public Entity
-{
-   public:
-	Enemy(
-		float x,
-		float y)
-		: Entity(
-			  x,
-			  y)
-	{
-	}
-	~Enemy() = default;
-	void update(double deltaTime) override
-	{
-		EntityTransform et = getTransform();
-		et.x += et.vel.x * deltaTime;
-		et.y += et.vel.y * deltaTime;
-		if (et.x < 0 || et.x + et.w > windowContext.w)
-		{
-			et.vel.x *= -1;
-		}
-		if (et.y < 0 || et.y + et.h > windowContext.h)
-		{
-			et.vel.y *= -1;
-		}
-
-		m_timer += 1 * deltaTime;
-		if (m_timer > 5)
-		{
-			et.vel.x = (float)(std::rand() % 1000);
-			et.vel.y = (float)(std::rand() % 1000);
-			std::cout << et.vel.x << std::endl << et.vel.y << std::endl;
-			m_timer = 0;
-		}
-	}
-	void render(SDL_Renderer *renderer) override
-	{
-		EntityTransform et = getTransform();
-		SDL_FRect rect = { et.x, et.y, et.w, et.h };
-		SDL_Color color = { 255, 255, 0, 255 };
-		SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-		SDL_RenderFillRect(renderer, &rect);
-	}
-
-   private:
-	float m_timer;
-};
 
 std::shared_ptr<Tile> map[50][50];
 Enemy *enemy1 = new Enemy(200, 250);
@@ -148,7 +64,7 @@ class StartMenuLayer : public Layer
 			TTF_GetTextSize(text, &w, &h);
 			SDL_Color color = { 255, 255, 255, 255 };
 			TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
-			x = windowContext.w / 2 - w / 2;
+			x = context.getWindowContext().width / 2 - w / 2;
 			y = 50;
 			TTF_DrawRendererText(text, x, y);
 			TTF_DestroyText(text);
@@ -159,7 +75,7 @@ class StartMenuLayer : public Layer
 			TTF_GetTextSize(text, &w, &h);
 			SDL_Color color = { 255, 255, 255, 255 };
 			TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
-			x = windowContext.w / 2 - w / 2;
+			x = context.getWindowContext().width / 2 - w / 2;
 			y = 100;
 			TTF_DrawRendererText(text, x, y);
 			TTF_DestroyText(text);
@@ -170,8 +86,8 @@ class StartMenuLayer : public Layer
 			TTF_GetTextSize(text, &w, &h);
 			SDL_Color color = { 255, 255, 255, 255 };
 			TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
-			x = windowContext.w / 2 - w / 2;
-			y = windowContext.h / 2 - h / 2;
+			x = context.getWindowContext().width / 2 - w / 2;
+			y = context.getWindowContext().height / 2 - h / 2;
 			TTF_DrawRendererText(text, x, y);
 			TTF_DestroyText(text);
 		}
@@ -190,15 +106,15 @@ class UILayer : public Layer
 		{
 			SDL_FRect rect = { 50, 50, 200, 20 };
 			SDL_Color color = { 255, 0, 0, 255 };
-			SDL_SetRenderDrawColor(renderer, color.r, color.g, color.g, color.a);
-			SDL_RenderFillRect(renderer, &rect);
+			SDL_SetRenderDrawColor(context.getWindowContext().renderer, color.r, color.g, color.g, color.a);
+			SDL_RenderFillRect(context.getWindowContext().renderer, &rect);
 		}
 		{
 			int w = 200 * health / 100;
 			SDL_FRect rect = { 50, 50, (float)w, 20 };
 			SDL_Color color = { 0, 255, 0, 255 };
-			SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-			SDL_RenderFillRect(renderer, &rect);
+			SDL_SetRenderDrawColor(context.getWindowContext().renderer, color.r, color.g, color.b, color.a);
+			SDL_RenderFillRect(context.getWindowContext().renderer, &rect);
 		}
 	}
 };
@@ -227,10 +143,10 @@ class WorldLayer : public Layer
 		//         map[y][x]->render();
 		//     }
 		// }
-		enemy1->render(renderer);
-		enemy2->render(renderer);
-		enemy3->render(renderer);
-		player->render(renderer);
+		enemy1->render(context.getWindowContext().renderer);
+		enemy2->render(context.getWindowContext().renderer);
+		enemy3->render(context.getWindowContext().renderer);
+		player->render(context.getWindowContext().renderer);
 	}
 };
 
@@ -269,7 +185,7 @@ void proccessEvents()
 		{
 			case SDL_EVENT_QUIT:
 			{
-				isRunning = false;
+				context.getWindowContext().isRunning = false;
 				break;
 			}
 			case SDL_EVENT_KEY_DOWN:
@@ -320,23 +236,23 @@ int main(
 		return -1;
 	}
 
-	window = SDL_CreateWindow(title, windowContext.w, windowContext.h, 0);
-	if (!window)
+	context.getWindowContext().window = SDL_CreateWindow(SILVERMOON_NAME, context.getWindowContext().width, context.getWindowContext().height, 0);
+	if (!context.getWindowContext().window)
 	{
 		std::cerr << "Error: Window could not be created!" << std::endl
 				  << SDL_GetError() << std::endl;
 		return -1;
 	}
 
-	renderer = SDL_CreateRenderer(window, NULL);
-	if (!renderer)
+	context.getWindowContext().renderer = SDL_CreateRenderer(context.getWindowContext().window, NULL);
+	if (!context.getWindowContext().renderer)
 	{
 		std::cerr << "Error: Renderer could not be created!" << std::endl
 				  << SDL_GetError() << std::endl;
 		return -1;
 	}
 
-	textEngine = TTF_CreateRendererTextEngine(renderer);
+	textEngine = TTF_CreateRendererTextEngine(context.getWindowContext().renderer);
 	if (!textEngine)
 	{
 		std::cerr << "Error: Text Engine could not be created!" << std::endl
@@ -374,16 +290,16 @@ int main(
 	auto LAST = std::chrono::high_resolution_clock::now();
 	double deltaTime = 0;
 
-	isRunning = true;
-	while (isRunning)
+	context.getWindowContext().isRunning = true;
+	while (context.getWindowContext().isRunning)
 	{
 		auto NOW = std::chrono::high_resolution_clock::now();
 		deltaTime = std::chrono::duration<double>(NOW - LAST).count();
 
 		proccessEvents();
 
-		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-		SDL_RenderClear(renderer);
+		SDL_SetRenderDrawColor(context.getWindowContext().renderer, 0, 0, 0, 255);
+		SDL_RenderClear(context.getWindowContext().renderer);
 
 		for (const auto &[_, layer] : activeLayers)
 		{
@@ -391,7 +307,7 @@ int main(
 			layer->render();
 		}
 
-		SDL_RenderPresent(renderer);
+		SDL_RenderPresent(context.getWindowContext().renderer);
 		LAST = NOW;
 	}
 
@@ -403,8 +319,8 @@ int main(
 	TTF_CloseFont(pixelify24);
 	TTF_CloseFont(pixelify48);
 	TTF_DestroyRendererTextEngine(textEngine);
-	SDL_DestroyRenderer(renderer);
-	SDL_DestroyWindow(window);
+	SDL_DestroyRenderer(context.getWindowContext().renderer);
+	SDL_DestroyWindow(context.getWindowContext().window);
 	TTF_Quit();
 	SDL_Quit();
 	return 0;

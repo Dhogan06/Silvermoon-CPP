@@ -2,11 +2,13 @@
 #  SILVERMOON USER CONFIGURATION PROFILE
 # ==============================================================================
 
-# --- Game Version Metadata ---
+# --- Game Metadata ---
 set(SILVERMOON_VERSION_MAJOR 0)
 set(SILVERMOON_VERSION_MINOR 2)
 set(SILVERMOON_VERSION_PATCH 0)
 set(SILVERMOON_VERSION_STRING "0.2.0-beta")
+set(SILVERMOON_NAME          "Silvermoon")
+set(SILVERMOON_CREATOR       "Dhogan06")
 
 # --- Build Modes ---
 set(SILVERMOON_STATIC OFF)

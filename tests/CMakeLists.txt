@@ -15,8 +15,8 @@ FetchContent_MakeAvailable(googletest)
 # We add the test script AND the source files being tested
 add_executable(run_tests
     player_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/player.cpp
-    ${CMAKE_SOURCE_DIR}/src/layers.cpp
+    ${CMAKE_SOURCE_DIR}/src/entity/player.cpp
+    ${CMAKE_SOURCE_DIR}/src/layers/layers.cpp
 )
 
 # 3. Tell the compiler where to look for your game's headers (.h files)

@@ -1,15 +1,15 @@
 # Define the executable using the exact target name expected by your post-build utilities
 # Generate the C++ version header from the template file
 configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/version.hpp.in
-    ${CMAKE_CURRENT_BINARY_DIR}/version.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/metadata.hpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/metadata.hpp
     @ONLY
 )
 
 add_executable(Silvermoon
     main.cpp
-    player.cpp
-    layers.cpp
+    entity/player.cpp
+    layers/layers.cpp
 )
 
 # Tell the compiler and clangd where to find your workspace headers
