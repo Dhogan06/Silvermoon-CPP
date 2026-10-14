@@ -8,8 +8,12 @@ configure_file(
 
 add_executable(Silvermoon
     main.cpp
+    game_engine.cpp
     entity/player.cpp
     layers/layers.cpp
+    # layers/start_layer.cpp
+    # layers/menu_layer.cpp
+    # layers/tutorial_layer.cpp
 )
 
 # Tell the compiler and clangd where to find your workspace headers
