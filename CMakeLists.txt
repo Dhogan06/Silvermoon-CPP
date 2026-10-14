@@ -38,6 +38,6 @@ endif()
 
 # --- 7. Post-Configure Automation Hook ---
 # Moving this to the very bottom ensures the file actually exists before we copy it
-if(EXISTS "${CMAKE_BINARY_DIR}/compile_commands.json")
-    file(COPY "${CMAKE_BINARY_DIR}/compile_commands.json" DESTINATION "${CMAKE_SOURCE_DIR}")
+if(EXISTS "${CMAKE_CURRENT_BINARY_DIR}/compile_commands.json")
+    file(COPY "${CMAKE_CURRENT_BINARY_DIR}/compile_commands.json" DESTINATION "${CMAKE_SOURCE_DIR}")
 endif()

@@ -1,0 +1,49 @@
+#include "SDL3/SDL_video.h"
+
+#include "game_engine.hpp"
+#include "layers/start_layer.hpp"
+
+void StartLayer::update(double deltaTime)
+{
+
+}
+
+void StartLayer::render()
+{
+    GameEngine& ge = GameEngine::get();
+        int windowW, windowH;
+        SDL_GetWindowSize(ge.window, &windowW, &windowH);
+		{
+			int x, y, w, h;
+			TTF_Text *text = TTF_CreateText(ge.textEngine, ge.fonts.pixelify48, "Silvermoon", 0);
+			TTF_GetTextSize(text, &w, &h);
+			SDL_Color color = { 255, 255, 255, 255 };
+			TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+			x = windowW / 2 - w / 2;
+			y = 50;
+			TTF_DrawRendererText(text, x, y);
+			TTF_DestroyText(text);
+		}
+		{
+			int x, y, w, h;
+			TTF_Text *text = TTF_CreateText(ge.textEngine, ge.fonts.pixelify12, "Created by: Dylan Hogan", 0);
+			TTF_GetTextSize(text, &w, &h);
+			SDL_Color color = { 255, 255, 255, 255 };
+			TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+			x = windowW / 2 - w / 2;
+			y = 100;
+			TTF_DrawRendererText(text, x, y);
+			TTF_DestroyText(text);
+		}
+		{
+			int x, y, w, h;
+			TTF_Text *text = TTF_CreateText(ge.textEngine, ge.fonts.pixelify24, "Press Space to Start!", 0);
+			TTF_GetTextSize(text, &w, &h);
+			SDL_Color color = { 255, 255, 255, 255 };
+			TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+			x = windowW / 2 - w / 2;
+			y = windowH / 2 - h / 2;
+			TTF_DrawRendererText(text, x, y);
+			TTF_DestroyText(text);
+		}
+}
