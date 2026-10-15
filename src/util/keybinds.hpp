@@ -1,22 +1,23 @@
 #pragma once
 #include <SDL3/SDL.h>
 
+#include <cstdint>
 #include <unordered_map>
 
 struct Keybind
 {
 	bool pressed = false;
-	unsigned int key;
+	std::uint32_t key;
 };
 
-inline unsigned int keys[] = {
+inline std::uint32_t keys[] = {
 	SDLK_W,
 	SDLK_S,
 	SDLK_A,
 	SDLK_D,
 };
 
-inline std::unordered_map<unsigned int, Keybind> keybinds;
+inline std::unordered_map<std::uint32_t, Keybind> keybinds;
 
 inline void setupKeybinds()
 {

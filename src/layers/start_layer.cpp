@@ -13,8 +13,8 @@ void StartLayer::render()
     GameEngine& ge = GameEngine::get();
         int windowW, windowH;
         SDL_GetWindowSize(ge.window, &windowW, &windowH);
+		int x, y, w, h;
 		{
-			int x, y, w, h;
 			TTF_Text *text = TTF_CreateText(ge.textEngine, ge.fonts.pixelify48, "Silvermoon", 0);
 			TTF_GetTextSize(text, &w, &h);
 			SDL_Color color = { 255, 255, 255, 255 };
@@ -25,7 +25,6 @@ void StartLayer::render()
 			TTF_DestroyText(text);
 		}
 		{
-			int x, y, w, h;
 			TTF_Text *text = TTF_CreateText(ge.textEngine, ge.fonts.pixelify12, "Created by: Dylan Hogan", 0);
 			TTF_GetTextSize(text, &w, &h);
 			SDL_Color color = { 255, 255, 255, 255 };
@@ -36,7 +35,6 @@ void StartLayer::render()
 			TTF_DestroyText(text);
 		}
 		{
-			int x, y, w, h;
 			TTF_Text *text = TTF_CreateText(ge.textEngine, ge.fonts.pixelify24, "Press Space to Start!", 0);
 			TTF_GetTextSize(text, &w, &h);
 			SDL_Color color = { 255, 255, 255, 255 };

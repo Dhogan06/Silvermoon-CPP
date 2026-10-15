@@ -1,18 +1,21 @@
-#include "layers.hpp"
-
 #include <algorithm>
 #include <memory>
 
+#include "game_engine.hpp"
+#include "layers.hpp"
+
 std::unique_ptr<Layer> Layer::replace(std::unique_ptr<Layer> layer)
 {
+	GameEngine& ge = GameEngine::get();
 	auto it = std::find_if(
-		activeLayers.begin(),
-		activeLayers.end(),
-		[this](const auto &pair) { return pair.second.get() == this; });
+		ge.getActiveLayers().begin(),
+		ge.getActiveLayers().end(),
+		[this](const auto &layer) { return layer.get() == this; });
 
-	if (it == activeLayers.end())
+	if (it == ge.getActiveLayers().end())
 		return nullptr;
 
-	std::swap(it->second, layer);
+	// std::swap(it, layer);
+	it->swap(layer);
 	return layer;
 }

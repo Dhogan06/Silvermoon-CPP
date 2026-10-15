@@ -1,15 +1,16 @@
 #pragma once
 
+#include <string>
 #include "layers/layers.hpp"
 
 class StartLayer : public Layer
 {
    public:
-	StartLayer()
-		: Layer()
+	StartLayer(std::string name, std::uint8_t zIndex)
+		: Layer(name, zIndex)
 	{
 	}
-	~StartLayer() override {}
+	~StartLayer() = default;
 	void update(double deltaTime) override;
 	void render() override;
 };

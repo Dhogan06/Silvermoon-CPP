@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
+#include <cstdint>
 
 #include "util/keybinds.hpp"
 #include "entity.hpp"
@@ -16,7 +17,7 @@ void Player::movement(double deltaTime)
 		keybinds[SDLK_D].pressed,
 	};
 
-	int pressedCount = 0;
+	std::uint8_t pressedCount = 0;
 	for (bool isPressed : movementKeysPressed)
 	{
 		if (isPressed)

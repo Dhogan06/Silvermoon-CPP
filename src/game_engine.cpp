@@ -1,73 +1,41 @@
-#include <iostream>
-#include <random>
-#include <ctime>
-#include <chrono>
+#include "game_engine.hpp"
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_render.h>
 
-#include "SDL3/SDL_render.h"
+#include <algorithm>
+#include <chrono>
+#include <ctime>
+#include <iostream>
+#include <memory>
+#include <vector>
+
 #include "metadata.hpp"
-#include "game_engine.hpp"
 #include "util/keybinds.hpp"
-
-
-// Add these to your class or as global variables for testing
-float posX = 100.0f;
-float posY = 100.0f;
-float size = 50.0f;
-float speedX = 300.0f; // Pixels per second
-float speedY = 200.0f; // Pixels per second
+#include "layers/layers.hpp"
+#include "layers/start_layer.hpp"
+#include "layers/tutoiral_layer.hpp"
 
 void GameEngine::update(double deltaTime)
 {
-    // Move the object smoothly based on deltaTime
-    posX += speedX * static_cast<float>(deltaTime);
-    posY += speedY * static_cast<float>(deltaTime);
-
-    // Bounce off Left / Right edges (Window width = 800)
-    if (posX < 0.0f)
-    {
-        posX = 0.0f;
-        speedX = -speedX;
-    }
-    else if (posX + size > 800.0f)
-    {
-        posX = 800.0f - size;
-        speedX = -speedX;
-    }
-
-    // Bounce off Top / Bottom edges (Window height = 600)
-    if (posY < 0.0f)
-    {
-        posY = 0.0f;
-        speedY = -speedY;
-    }
-    else if (posY + size > 600.0f)
-    {
-        posY = 600.0f - size;
-        speedY = -speedY;
-    }
+	for (const auto &layer : m_activeLayers)
+	{
+		layer->update(deltaTime);
+	}
 }
 
 void GameEngine::render()
 {
-    // Create an SDL_FRect (SDL3 uses floats for rendering coordinates)
-    SDL_FRect rect;
-    rect.x = posX;
-    rect.y = posY;
-    rect.w = size;
-    rect.h = size;
-
-    // Set draw color to Red (RGBA)
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-
-    // Draw the filled square
-    SDL_RenderFillRect(renderer, &rect);
+	for (const auto &layer : m_activeLayers)
+	{
+		layer->render();
+	}
 }
 
-int GameEngine::init()
+void initLayers();
+std::int8_t GameEngine::init()
 {
-    if (!SDL_Init(SDL_INIT_VIDEO))
+	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
 		std::cerr << "Error: SDL could not be initalized!" << std::endl
 				  << SDL_GetError() << std::endl;
@@ -96,10 +64,10 @@ int GameEngine::init()
 				  << SDL_GetError() << std::endl;
 		return -1;
 	}
-    if (!SDL_SetRenderVSync(renderer, 1))
-    {
-        std::cerr << "Warning: Failed to enable VSnyc!" << std::endl;
-    }
+	if (!SDL_SetRenderVSync(renderer, 1))
+	{
+		std::cerr << "Warning: Failed to enable VSnyc!" << std::endl;
+	}
 
 	textEngine = TTF_CreateRendererTextEngine(renderer);
 	if (!textEngine)
@@ -130,11 +98,12 @@ int GameEngine::init()
 		return -1;
 	}
 
-    setupKeybinds();
+	setupKeybinds();
+	initLayers();
 
 	std::srand(std::time({}));
 
-    return 0;
+	return 0;
 }
 
 void proccessEvents();
@@ -142,37 +111,37 @@ void GameEngine::loop()
 {
 	isRunning = true;
 
-    auto LAST = std::chrono::high_resolution_clock::now();
+	auto LAST = std::chrono::high_resolution_clock::now();
 	double deltaTime = 0;
-    double accumulator = 0;
+	double accumulator = 0;
 
 	while (isRunning)
 	{
-        auto NOW = std::chrono::high_resolution_clock::now();
-        deltaTime = std::chrono::duration<double>(NOW - LAST).count();
-        proccessEvents();
+		auto NOW = std::chrono::high_resolution_clock::now();
+		deltaTime = std::chrono::duration<double>(NOW - LAST).count();
+		proccessEvents();
 
-        accumulator += deltaTime;
+		accumulator += deltaTime;
 
-        while (accumulator >= (double)1/60)
-        {
-            update(accumulator);
-            accumulator -= (double)1/60;
-        }
-        LAST = NOW;
+		while (accumulator >= (double)1 / 60)
+		{
+			update(accumulator);
+			accumulator -= (double)1 / 60;
+		}
+		LAST = NOW;
 
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-        SDL_RenderClear(renderer);
-        
-        render();
-        
+		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+		SDL_RenderClear(renderer);
+
+		render();
+
 		SDL_RenderPresent(renderer);
 	}
 }
 
 void GameEngine::cleanup()
 {
-    // delete player;
+	// delete player;
 	TTF_CloseFont(fonts.pixelify12);
 	TTF_CloseFont(fonts.pixelify24);
 	TTF_CloseFont(fonts.pixelify48);
@@ -183,9 +152,35 @@ void GameEngine::cleanup()
 	SDL_Quit();
 }
 
+void GameEngine::addLayer(std::unique_ptr<Layer> layer)
+{
+	m_activeLayers.push_back(std::move(layer));
+	sortLayers();
+}
+
+Layer* GameEngine::getLayer(std::int8_t index)
+{
+	return m_activeLayers.at(index).get();
+}
+
+Layer* GameEngine::getLayer(std::string name)
+{
+	auto it = std::find_if(
+		m_activeLayers.begin(), 
+		m_activeLayers.end(), [name](const std::unique_ptr<Layer>& a)
+	{
+		return a->getName() == name;
+	});
+
+	if (it == m_activeLayers.end())
+		return nullptr;
+
+	return it->get();
+}
+
 void proccessEvents()
 {
-    GameEngine &ge = GameEngine::get();
+	GameEngine &ge = GameEngine::get();
 	SDL_Event event;
 	while (SDL_PollEvent(&event))
 	{
@@ -198,7 +193,7 @@ void proccessEvents()
 			}
 			case SDL_EVENT_KEY_DOWN:
 			{
-				unsigned int key = event.key.key;
+				std::uint32_t key = event.key.key;
 				if (keybinds.count(key) > 0)
 				{
 					keybinds[key].pressed = true;
@@ -207,15 +202,14 @@ void proccessEvents()
 			}
 			case SDL_EVENT_KEY_UP:
 			{
-                // TODO: uncomment once active layers are added
-				// if (!ge.isStarted)
-				// {
-				// 	if (event.key.key == SDLK_SPACE)
-				// 	{
-				// 		// activeLayers["Main"]->replace(std::make_unique<WorldLayer>());
-				// 	}
-				// }
-				unsigned int key = event.key.key;
+				if (!ge.isStarted)
+				{
+					if (event.key.key == SDLK_SPACE)
+					{
+						GameEngine::get().getLayer("StartLayer")->replace(std::make_unique<TutoiralLayer>("TutorialLayer", 0));
+					}
+				}
+				std::uint32_t key = event.key.key;
 				if (keybinds.count(key) > 0)
 				{
 					keybinds.at(key).pressed = false;
@@ -224,4 +218,20 @@ void proccessEvents()
 			}
 		}
 	}
+}
+
+void initLayers()
+{
+	GameEngine::get().addLayer(std::make_unique<StartLayer>("StartLayer", 0));
+}
+
+void sortLayers()
+{
+	std::sort(
+			GameEngine::get().getActiveLayers().begin(), 
+			GameEngine::get().getActiveLayers().end(),
+		[](const auto& a, const auto& b)
+		{
+			return a->getZIndex() > b->getZIndex();
+		});
 }

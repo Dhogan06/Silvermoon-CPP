@@ -1,23 +1,16 @@
 #pragma once
 
+#include <string>
 #include "layers/layers.hpp"
 
-class WorldLayer : public Layer
+class TutoiralLayer : public Layer
 {
    public:
-	WorldLayer()
-		: Layer()
+	TutoiralLayer(std::string name, std::uint8_t zIndex)
+		: Layer(name, zIndex)
 	{
 	}
-	~WorldLayer() override {}
-	void update(double deltaTime) override
-	{
-        // TODO: fix player update
-		// player->update(deltaTime);
-	}
-	void render() override
-	{
-        // TODO: fix player render
-		// player->render(context.getWindowContext().renderer);
-	}
+	~TutoiralLayer() = default;
+	void update(double deltaTime) override;
+	void render() override;
 };

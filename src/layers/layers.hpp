@@ -1,16 +1,29 @@
 #pragma once
-#include <map>
+
+#include <cstdint>
 #include <memory>
 #include <string>
 
 class Layer
 {
    public:
-	Layer() {}
+	Layer(std::string name, std::uint8_t zIndex) : m_name(name), m_zIndex(zIndex) {}
 	virtual ~Layer() = default;
 	virtual void update(double deltaTime) = 0;
 	virtual void render() = 0;
 	std::unique_ptr<Layer> replace(std::unique_ptr<Layer> layer);
+	inline std::string const getName()
+	{
+		return m_name;
+	}
+	inline std::uint8_t const getZIndex()
+	{
+		return m_zIndex;
+	}
+
+   private:
+	std::string m_name;
+	std::uint8_t m_zIndex;
 };
 
-inline std::map<std::string, std::unique_ptr<Layer>> activeLayers;
+void sortLayers();

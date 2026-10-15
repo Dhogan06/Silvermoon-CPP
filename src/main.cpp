@@ -6,7 +6,7 @@ int main()
 {
 	if (GameEngine::get().init() != 0)
 	{
-		std::cout << "Error: Failed to create GameEngine!" << std::endl;
+		std::cerr << "Error: Failed to create GameEngine!" << std::endl;
 	}
 
 	GameEngine::get().loop();
