@@ -1,11 +1,9 @@
-#include "./player.hpp"
-
-#include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
 #include <cstdint>
 
 #include "util/keybinds.hpp"
-#include "entity.hpp"
+#include "entity/entity.hpp"
+#include "entity/player.hpp"
 
 void Player::movement(double deltaTime)
 {

@@ -26,5 +26,5 @@ TEST(Entity, Initial)
     EXPECT_EQ(et.w, 32);
     EXPECT_EQ(et.h, 32);
     EXPECT_EQ(et.vel.x, 0);
-    EXPECT_EQ(et.vel.x, 0);
+    EXPECT_EQ(et.vel.y, 0);
 }

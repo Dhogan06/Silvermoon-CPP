@@ -1,3 +1,4 @@
+#include "SDL3/SDL_video.h"
 #include "game_engine.hpp"
 #include "layers/tutorial_layer.hpp"
 #include "map/map.hpp"
@@ -14,17 +15,16 @@ void TutorialLayer::unload()
 
 void TutorialLayer::update(double deltaTime)
 {
-    // m_map.update(deltaTime);
 }
 
 void TutorialLayer::render()
 {
-    // m_map.render();
-    SDL_FRect rect1{0, 0, 100, 100};
-    SDL_FRect rect2{0, 0, 100, 100};
+    int w, h;
+    SDL_GetWindowSize(GameEngine::get().window, &w, &h);
+    SDL_FRect rect{0, 0, (float)w, (float)h};
 	SDL_RenderTexture(
         GameEngine::get().renderer, 
         m_map.getMapTexture(), 
-        NULL,
-        NULL);   
+        &rect,
+        &rect);   
 }

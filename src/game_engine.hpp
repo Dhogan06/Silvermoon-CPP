@@ -10,7 +10,6 @@
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include "layers/layers.hpp"
-#include "map/map.hpp"
 
 class GameEngine
 {

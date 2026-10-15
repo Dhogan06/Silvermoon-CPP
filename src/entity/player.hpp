@@ -1,7 +1,7 @@
 #pragma once
-#include <SDL3/SDL.h>
+#include <SDL3/SDL_render.h>
 
-#include "entity.hpp"
+#include "entity/entity.hpp"
 
 class Player : public Entity
 {

@@ -33,7 +33,15 @@ FetchContent_Declare(
     OVERRIDE_FIND_PACKAGE
     SOURCE_DIR     "${SOURCE_VENDORED_DIR}/SDL_ttf"
 )
-
+    
+FetchContent_Declare(
+    SDL3_image
+    GIT_REPOSITORY "https://github.com/libsdl-org/SDL_image.git"
+    GIT_TAG        "${SDL_IMAGE_VERSION}"
+    OVERRIDE_FIND_PACKAGE
+    SOURCE_DIR     "${SOURCE_VENDORED_DIR}/SDL_image"
+)
+    
 set(JSON_Install OFF CACHE INTERNAL "")
 set(JSON_BuildTests OFF CACHE INTERNAL "")
 
@@ -45,4 +53,4 @@ FetchContent_Declare(
     SOURCE_DIR     "${SOURCE_VENDORED_DIR}/Json"
 )
 
-FetchContent_MakeAvailable(SDL3 SDL3_ttf nlohmann_json)
+FetchContent_MakeAvailable(SDL3 SDL3_ttf SDL3_image nlohmann_json)

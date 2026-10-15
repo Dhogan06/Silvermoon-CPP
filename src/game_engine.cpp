@@ -154,6 +154,7 @@ void GameEngine::cleanup()
 
 void GameEngine::addLayer(std::unique_ptr<Layer> layer)
 {
+	layer->load();
 	m_activeLayers.push_back(std::move(layer));
 	sortLayers();
 }
