@@ -34,4 +34,15 @@ FetchContent_Declare(
     SOURCE_DIR     "${SOURCE_VENDORED_DIR}/SDL_ttf"
 )
 
-FetchContent_MakeAvailable(SDL3 SDL3_ttf)
+set(JSON_Install OFF CACHE INTERNAL "")
+set(JSON_BuildTests OFF CACHE INTERNAL "")
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY "https://github.com/nlohmann/json.git"
+    GIT_TAG        "${JSON_VERSION}"
+    GIT_SHALLOW    TRUE
+    SOURCE_DIR     "${SOURCE_VENDORED_DIR}/Json"
+)
+
+FetchContent_MakeAvailable(SDL3 SDL3_ttf nlohmann_json)

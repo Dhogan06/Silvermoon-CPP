@@ -3,6 +3,16 @@
 #include "game_engine.hpp"
 #include "layers/start_layer.hpp"
 
+void StartLayer::load()
+{
+
+}
+
+void StartLayer::unload()
+{
+	
+}
+
 void StartLayer::update(double deltaTime)
 {
 

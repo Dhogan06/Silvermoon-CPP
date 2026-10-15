@@ -24,12 +24,13 @@ set(SILVERMOON_SDL_CAMERA   OFF)
 set(SILVERMOON_SDL_SENSOR   OFF)
 
 # --- Dependency Versions ---
-set(SDL_VERSION "release-3.2.0")
-set(SDL_TTF_VERSION "release-3.2.0")
+set(SDL_VERSION         "release-3.2.0")
+set(SDL_TTF_VERSION     "release-3.2.0")
 set(GOOGLE_TEST_VERSION "v1.18.0")
+set(JSON_VERSION        "v3.12.0")
 
 # --- Project Paths & Structures ---
-set(ASSETS_DIR_NAME "assets")
+set(ASSETS_DIR_NAME     "assets")
 set(SOURCE_VENDORED_DIR "${CMAKE_SOURCE_DIR}/vendored")
 
 # --- Binary Target Folder Custom Names ---

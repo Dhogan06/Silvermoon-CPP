@@ -16,6 +16,8 @@ std::unique_ptr<Layer> Layer::replace(std::unique_ptr<Layer> layer)
 		return nullptr;
 
 	// std::swap(it, layer);
+	layer->load();
 	it->swap(layer);
+	layer->unload();
 	return layer;
 }

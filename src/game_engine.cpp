@@ -14,7 +14,7 @@
 #include "util/keybinds.hpp"
 #include "layers/layers.hpp"
 #include "layers/start_layer.hpp"
-#include "layers/tutoiral_layer.hpp"
+#include "layers/tutorial_layer.hpp"
 
 void GameEngine::update(double deltaTime)
 {
@@ -206,7 +206,7 @@ void proccessEvents()
 				{
 					if (event.key.key == SDLK_SPACE)
 					{
-						GameEngine::get().getLayer("StartLayer")->replace(std::make_unique<TutoiralLayer>("TutorialLayer", 0));
+						GameEngine::get().getLayer("StartLayer")->replace(std::make_unique<TutorialLayer>("TutorialLayer", 0));
 					}
 				}
 				std::uint32_t key = event.key.key;

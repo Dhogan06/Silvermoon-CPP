@@ -9,6 +9,8 @@ class Layer
    public:
 	Layer(std::string name, std::uint8_t zIndex) : m_name(name), m_zIndex(zIndex) {}
 	virtual ~Layer() = default;
+	virtual void load() = 0;
+	virtual void unload() = 0;
 	virtual void update(double deltaTime) = 0;
 	virtual void render() = 0;
 	std::unique_ptr<Layer> replace(std::unique_ptr<Layer> layer);

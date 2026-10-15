@@ -14,6 +14,7 @@ add_executable(Silvermoon
     layers/start_layer.cpp
     layers/menu_layer.cpp
     layers/tutorial_layer.cpp
+    map/map.cpp
 )
 
 # Tell the compiler and clangd where to find your workspace headers
@@ -29,12 +30,14 @@ if(SILVERMOON_STATIC)
         PRIVATE 
             SDL3::SDL3-static 
             SDL3_ttf::SDL3_ttf-static
+            nlohmann_json::nlohmann_json
     )
 else()
     target_link_libraries(Silvermoon 
         PRIVATE 
             SDL3::SDL3 
             SDL3_ttf::SDL3_ttf-shared
+            nlohmann_json::nlohmann_json
     )
 endif()
 

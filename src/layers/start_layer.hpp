@@ -11,6 +11,8 @@ class StartLayer : public Layer
 	{
 	}
 	~StartLayer() = default;
+	void load() override;
+	void unload() override;
 	void update(double deltaTime) override;
 	void render() override;
 };
