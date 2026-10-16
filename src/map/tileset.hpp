@@ -44,7 +44,6 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 )
 }  // namespace tilesetdata
 
-
 class Tileset
 {
    public:

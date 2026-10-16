@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <memory>
 #include <string>
 
 class Layer
@@ -13,7 +12,6 @@ class Layer
 	virtual void unload() = 0;
 	virtual void update(double deltaTime) = 0;
 	virtual void render() = 0;
-	std::unique_ptr<Layer> replace(std::unique_ptr<Layer> layer);
 	inline std::string const getName()
 	{
 		return m_name;
@@ -27,5 +25,3 @@ class Layer
 	std::string m_name;
 	std::uint8_t m_zIndex;
 };
-
-void sortLayers();

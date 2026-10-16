@@ -17,7 +17,7 @@ class Player : public Entity
 	~Player() = default;
 	void movement(double deltaTime);
 	void update(double deltaTime);
-	void render(SDL_Renderer *renderer);
+	void render();
 
    private:
 	float m_speed = 100;

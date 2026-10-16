@@ -1,6 +1,7 @@
 #include <SDL3/SDL_render.h>
 #include <cstdint>
 
+#include "game_engine.hpp"
 #include "util/keybinds.hpp"
 #include "entity/entity.hpp"
 #include "entity/player.hpp"
@@ -51,10 +52,11 @@ void Player::update(double deltaTime)
 	movement(deltaTime);
 }
 
-void Player::render(SDL_Renderer *renderer)
+void Player::render()
 {
+	GameEngine &ge = GameEngine::get();
 	EntityTransform et = getTransform();
 	SDL_FRect pos{et.x, et.y, et.w, et.h};
-	SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-	SDL_RenderFillRect(renderer, &pos);
+	SDL_SetRenderDrawColor(ge.getRenderer(), 255, 0, 0, 255);
+	SDL_RenderFillRect(ge.getRenderer(), &pos);
 }

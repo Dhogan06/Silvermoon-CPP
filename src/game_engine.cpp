@@ -5,101 +5,190 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <ctime>
 #include <iostream>
 #include <memory>
+#include <queue>
+#include <variant>
 #include <vector>
 
-#include "metadata.hpp"
-#include "util/keybinds.hpp"
 #include "layers/layers.hpp"
 #include "layers/start_layer.hpp"
 #include "layers/tutorial_layer.hpp"
+#include "metadata.hpp"
+#include "util/keybinds.hpp"
 
-void GameEngine::update(double deltaTime)
+// LayerHandler
+void LayerHandler::update(double deltaTime)
 {
-	for (const auto &layer : m_activeLayers)
+	for (std::unique_ptr<Layer> &layer : *getActiveLayers())
 	{
 		layer->update(deltaTime);
 	}
 }
 
-void GameEngine::render()
+void LayerHandler::render()
 {
-	for (const auto &layer : m_activeLayers)
+	for (std::unique_ptr<Layer> &layer : *getActiveLayers())
 	{
 		layer->render();
 	}
 }
 
-void initLayers();
+void LayerHandler::add(std::unique_ptr<Layer> layer)
+{
+	AddRequest request;
+	request.layer = std::move(layer);
+	m_requests.emplace(std::move(request));
+}
+
+void LayerHandler::remove(std::unique_ptr<Layer> layer)
+{
+	RemoveRequest request;
+	request.layer = &layer;
+	m_requests.emplace(std::move(request));
+}
+
+void LayerHandler::replace(
+	std::unique_ptr<Layer> new_layer,
+	std::unique_ptr<Layer> *old_layer)
+{
+	ReplaceRequest request;
+	request.new_layer = std::move(new_layer);
+	request.old_layer = old_layer;
+	m_requests.emplace(std::move(request));
+}
+
+void LayerHandler::handleRequests()
+{
+	if (m_requests.empty()) return;
+	if (ReplaceRequest *req = std::get_if<ReplaceRequest>(&m_requests.front()))
+	{
+		req->new_layer->load();
+		req->old_layer->swap(req->new_layer);
+		req->new_layer->unload();
+		m_requests.pop();
+		return;
+	}
+	if (RemoveRequest *req = std::get_if<RemoveRequest>(&m_requests.front()))
+	{
+		std::erase(m_activeLayers, *req->layer);
+		m_requests.pop();
+		return;
+	}
+	if (AddRequest *req = std::get_if<AddRequest>(&m_requests.front()))
+	{
+		req->layer->load();
+		m_activeLayers.push_back(std::move(req->layer));
+		m_requests.pop();
+		return;
+	}
+}
+
+std::unique_ptr<Layer> *LayerHandler::getLayer(std::uint8_t index)
+{
+	return &getActiveLayers()->at(index);
+}
+
+std::unique_ptr<Layer> *LayerHandler::getLayer(std::string name)
+{
+	auto it = std::find_if(
+		getActiveLayers()->begin(),
+		getActiveLayers()->end(),
+		[name](const std::unique_ptr<Layer> &layer) { return layer->getName() == name; });
+
+	if (it == getActiveLayers()->end())
+		return nullptr;
+
+	return &*it;
+}
+
+// GameEngine
+void GameEngine::update(double deltaTime)
+{
+	getLayerHandler()->handleRequests();
+	getLayerHandler()->update(deltaTime);
+}
+
+void GameEngine::render()
+{
+	getLayerHandler()->render();
+}
+
 std::int8_t GameEngine::init()
 {
-	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
-		std::cerr << "Error: SDL could not be initalized!" << std::endl
-				  << SDL_GetError() << std::endl;
-		return -1;
-	}
+		if (!SDL_Init(SDL_INIT_VIDEO))
+		{
+			std::cerr << "Error: SDL could not be initalized!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
 
-	if (!TTF_Init())
-	{
-		std::cerr << "Error: TTF could not be initialized!" << std::endl
-				  << SDL_GetError() << std::endl;
-		return -1;
-	}
+		if (!TTF_Init())
+		{
+			std::cerr << "Error: TTF could not be initialized!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
 
-	window = SDL_CreateWindow(SILVERMOON_NAME, 800, 600, 0);
-	if (!window)
-	{
-		std::cerr << "Error: Window could not be created!" << std::endl
-				  << SDL_GetError() << std::endl;
-		return -1;
-	}
+		m_window = SDL_CreateWindow(SILVERMOON_NAME, 800, 600, 0);
+		if (!m_window)
+		{
+			std::cerr << "Error: Window could not be created!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
 
-	renderer = SDL_CreateRenderer(window, NULL);
-	if (!renderer)
-	{
-		std::cerr << "Error: Renderer could not be created!" << std::endl
-				  << SDL_GetError() << std::endl;
-		return -1;
-	}
-	if (!SDL_SetRenderVSync(renderer, 1))
-	{
-		std::cerr << "Warning: Failed to enable VSnyc!" << std::endl;
-	}
+		m_renderer = SDL_CreateRenderer(getWindow(), NULL);
+		if (!m_renderer)
+		{
+			std::cerr << "Error: Renderer could not be created!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
+		if (!SDL_SetRenderVSync(getRenderer(), 1))
+		{
+			std::cerr << "Warning: Failed to enable VSnyc!" << std::endl;
+		}
 
-	textEngine = TTF_CreateRendererTextEngine(renderer);
-	if (!textEngine)
-	{
-		std::cerr << "Error: Text Engine could not be created!" << std::endl
-				  << SDL_GetError() << std::endl;
-		return -1;
-	}
+		m_textEngine = TTF_CreateRendererTextEngine(getRenderer());
+		if (!m_textEngine)
+		{
+			std::cerr << "Error: Text Engine could not be created!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
 
-	fonts.pixelify12 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 12);
-	if (!fonts.pixelify12)
-	{
-		std::cerr << "Error: Font Could not be loaded!" << std::endl << SDL_GetError() << std::endl;
-		return -1;
-	}
+		m_fonts.pixelify12 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 12);
+		if (!m_fonts.pixelify12)
+		{
+			std::cerr << "Error: Font Could not be loaded!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
 
-	fonts.pixelify24 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 24);
-	if (!fonts.pixelify24)
-	{
-		std::cerr << "Error: Font Could not be loaded!" << std::endl << SDL_GetError() << std::endl;
-		return -1;
-	}
+		m_fonts.pixelify24 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 24);
+		if (!m_fonts.pixelify24)
+		{
+			std::cerr << "Error: Font Could not be loaded!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
 
-	fonts.pixelify48 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 48);
-	if (!fonts.pixelify48)
-	{
-		std::cerr << "Error: Font Could not be loaded!" << std::endl << SDL_GetError() << std::endl;
-		return -1;
+		m_fonts.pixelify48 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 48);
+		if (!m_fonts.pixelify48)
+		{
+			std::cerr << "Error: Font Could not be loaded!" << std::endl
+					  << SDL_GetError() << std::endl;
+			return -1;
+		}
 	}
 
 	setupKeybinds();
-	initLayers();
+
+	getLayerHandler()->add(std::make_unique<StartLayer>("StartLayer", 5));
 
 	std::srand(std::time({}));
 
@@ -109,13 +198,13 @@ std::int8_t GameEngine::init()
 void proccessEvents();
 void GameEngine::loop()
 {
-	isRunning = true;
+	m_isRunning = true;
 
 	auto LAST = std::chrono::high_resolution_clock::now();
 	double deltaTime = 0;
 	double accumulator = 0;
 
-	while (isRunning)
+	while (isRunning())
 	{
 		auto NOW = std::chrono::high_resolution_clock::now();
 		deltaTime = std::chrono::duration<double>(NOW - LAST).count();
@@ -130,53 +219,25 @@ void GameEngine::loop()
 		}
 		LAST = NOW;
 
-		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-		SDL_RenderClear(renderer);
+		SDL_SetRenderDrawColor(getRenderer(), 0, 0, 0, 255);
+		SDL_RenderClear(getRenderer());
 
 		render();
 
-		SDL_RenderPresent(renderer);
+		SDL_RenderPresent(getRenderer());
 	}
 }
 
 void GameEngine::cleanup()
 {
-	// delete player;
-	TTF_CloseFont(fonts.pixelify12);
-	TTF_CloseFont(fonts.pixelify24);
-	TTF_CloseFont(fonts.pixelify48);
-	TTF_DestroyRendererTextEngine(textEngine);
-	SDL_DestroyRenderer(renderer);
-	SDL_DestroyWindow(window);
+	TTF_CloseFont(getFonts().pixelify12);
+	TTF_CloseFont(getFonts().pixelify24);
+	TTF_CloseFont(getFonts().pixelify48);
+	TTF_DestroyRendererTextEngine(getTextEngine());
+	SDL_DestroyRenderer(getRenderer());
+	SDL_DestroyWindow(getWindow());
 	TTF_Quit();
 	SDL_Quit();
-}
-
-void GameEngine::addLayer(std::unique_ptr<Layer> layer)
-{
-	layer->load();
-	m_activeLayers.push_back(std::move(layer));
-	sortLayers();
-}
-
-Layer* GameEngine::getLayer(std::int8_t index)
-{
-	return m_activeLayers.at(index).get();
-}
-
-Layer* GameEngine::getLayer(std::string name)
-{
-	auto it = std::find_if(
-		m_activeLayers.begin(), 
-		m_activeLayers.end(), [name](const std::unique_ptr<Layer>& a)
-	{
-		return a->getName() == name;
-	});
-
-	if (it == m_activeLayers.end())
-		return nullptr;
-
-	return it->get();
 }
 
 void proccessEvents()
@@ -189,7 +250,7 @@ void proccessEvents()
 		{
 			case SDL_EVENT_QUIT:
 			{
-				GameEngine::get().isRunning = false;
+				ge.setRunning(false);
 				break;
 			}
 			case SDL_EVENT_KEY_DOWN:
@@ -203,11 +264,15 @@ void proccessEvents()
 			}
 			case SDL_EVENT_KEY_UP:
 			{
-				if (!ge.isStarted)
+				if (!ge.isStarted())
 				{
 					if (event.key.key == SDLK_SPACE)
 					{
-						GameEngine::get().getLayer("StartLayer")->replace(std::make_unique<TutorialLayer>("TutorialLayer", 0));
+						LayerHandler *lh = GameEngine::get().getLayerHandler();
+						lh->replace(
+							std::make_unique<TutorialLayer>("TutorialLayer", 5),
+							lh->getLayer("StartLayer"));
+						ge.setStarted(true);
 					}
 				}
 				std::uint32_t key = event.key.key;
@@ -219,20 +284,4 @@ void proccessEvents()
 			}
 		}
 	}
-}
-
-void initLayers()
-{
-	GameEngine::get().addLayer(std::make_unique<StartLayer>("StartLayer", 0));
-}
-
-void sortLayers()
-{
-	std::sort(
-			GameEngine::get().getActiveLayers().begin(), 
-			GameEngine::get().getActiveLayers().end(),
-		[](const auto& a, const auto& b)
-		{
-			return a->getZIndex() > b->getZIndex();
-		});
 }

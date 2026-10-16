@@ -1,57 +1,129 @@
 #pragma once
 
-#include <memory.h>
-#include <cstdint>
-#include <memory>
-#include <string>
-#include <vector>
-
 #include <SDL3/SDL_render.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <memory.h>
+
+#include <cstdint>
+#include <memory>
+#include <queue>
+#include <string>
+#include <variant>
+#include <vector>
 
 #include "layers/layers.hpp"
+
+class LayerHandler
+{
+   public:
+    void update(double deltaTime);
+    void render();
+	
+    void add(std::unique_ptr<Layer> layer);
+	void remove(std::unique_ptr<Layer> layer);
+	void replace(
+		std::unique_ptr<Layer> new_layer,
+		std::unique_ptr<Layer> *old_layer);
+    
+    void handleRequests();
+
+	std::unique_ptr<Layer>* getLayer(std::uint8_t index);
+	std::unique_ptr<Layer>* getLayer(std::string name);
+	
+    inline std::vector<std::unique_ptr<Layer>> *const getActiveLayers()
+	{
+		return &m_activeLayers;
+	}
+
+   private:
+	struct AddRequest
+	{
+		std::unique_ptr<Layer> layer;
+	};
+	struct RemoveRequest
+	{
+		std::unique_ptr<Layer> *layer;
+	};
+    struct ReplaceRequest
+    {
+        std::unique_ptr<Layer> new_layer;
+        std::unique_ptr<Layer> *old_layer;
+    };
+	std::queue<std::variant<AddRequest, RemoveRequest, ReplaceRequest>> m_requests;
+	std::vector<std::unique_ptr<Layer>> m_activeLayers;
+};
 
 class GameEngine
 {
    public:
-    static GameEngine& get()
+	static GameEngine &get()
+	{
+		static GameEngine instance;
+		return instance;
+	}
+
+	GameEngine(const GameEngine &) = delete;
+	void operator=(const GameEngine &) = delete;
+
+	void update(double deltaTime);
+	void render();
+
+	std::int8_t init();
+	void loop();
+	void cleanup();
+
+	inline auto const getFonts()
+	{
+		return m_fonts;
+	}
+
+	inline SDL_Window *getWindow()
+	{
+		return m_window;
+	}
+	inline SDL_Renderer *getRenderer()
+	{
+		return m_renderer;
+	}
+	inline TTF_TextEngine *getTextEngine()
+	{
+		return m_textEngine;
+	}
+
+    inline LayerHandler* getLayerHandler()
     {
-        static GameEngine instance;
-        return instance;
+        return &m_layerHandler;
     }
 
-    GameEngine(const GameEngine&) = delete;
-    void operator=(const GameEngine&) = delete;
-
-    struct
-    {
-        TTF_Font* pixelify12 = nullptr;
-        TTF_Font* pixelify24 = nullptr;
-        TTF_Font* pixelify48 = nullptr;
-    } fonts;
-
-    SDL_Window* window = nullptr;
-    SDL_Renderer* renderer = nullptr;
-    TTF_TextEngine* textEngine = nullptr;
-    bool isRunning = false;
-    bool isStarted = false;
-
-    void update(double deltaTime);
-    void render();
-    
-    std::int8_t init();
-    void cleanup();
-    void loop();
-
-    void addLayer(std::unique_ptr<Layer> layer);
-    Layer* getLayer(std::int8_t index);
-    Layer* getLayer(std::string name);
-    inline std::vector<std::unique_ptr<Layer>>& getActiveLayers()
-    {
-        return m_activeLayers;
-    }
+	inline bool const isRunning()
+	{
+		return m_isRunning;
+	}
+	inline void setRunning(bool isRunning)
+	{
+		m_isRunning = isRunning;
+	}
+	inline bool const isStarted()
+	{
+		return m_isStarted;
+	}
+	inline void setStarted(bool isStarted)
+	{
+		m_isStarted = isStarted;
+	}
 
    private:
-    std::vector<std::unique_ptr<Layer>> m_activeLayers;
-    GameEngine() = default;
+	struct
+	{
+		TTF_Font *pixelify12 = nullptr;
+		TTF_Font *pixelify24 = nullptr;
+		TTF_Font *pixelify48 = nullptr;
+	} m_fonts;
+	SDL_Window *m_window = nullptr;
+	SDL_Renderer *m_renderer = nullptr;
+	TTF_TextEngine *m_textEngine = nullptr;
+    LayerHandler m_layerHandler = LayerHandler();
+	bool m_isStarted = false;
+	bool m_isRunning = false;
+	GameEngine() = default;
 };

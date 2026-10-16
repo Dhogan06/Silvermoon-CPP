@@ -17,7 +17,7 @@ void Tileset::load()
     std::ifstream ifstream(m_path);
     m_tilesetData = json::parse(ifstream).get<tilesetdata::TilesetData>();
 	SDL_IOStream *iostream = SDL_IOFromFile(m_tilesetData.image.c_str(), "r");
-	m_tileset = IMG_LoadTexture_IO(GameEngine::get().renderer, iostream, true);
+	m_tileset = IMG_LoadTexture_IO(GameEngine::get().getRenderer(), iostream, true);
 }
 
 void Tileset::unload() 

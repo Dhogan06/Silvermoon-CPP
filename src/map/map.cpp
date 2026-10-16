@@ -51,7 +51,7 @@ void drawTileToMap(int tileID, int x, int y, Tileset* tileset)
 		(float)tileWidth,
 		(float)tileHeight,
 	};
-	SDL_RenderTexture(GameEngine::get().renderer, texture, &srcrect, &dstrect);
+	SDL_RenderTexture(GameEngine::get().getRenderer(), texture, &srcrect, &dstrect);
 }
 
 SDL_Texture *createMap(mapdata::TiledMap tiledMap, Tileset* tileset)
@@ -71,7 +71,7 @@ SDL_Texture *createMap(mapdata::TiledMap tiledMap, Tileset* tileset)
 	int mapHeight = it->height;
 
 	texture = SDL_CreateTexture(
-		GameEngine::get().renderer,
+		GameEngine::get().getRenderer(),
 		SDL_PIXELFORMAT_UNKNOWN,
 		SDL_TEXTUREACCESS_TARGET,
 		mapWidth * tileset->getTilesetData()->tilewidth,
@@ -83,7 +83,7 @@ SDL_Texture *createMap(mapdata::TiledMap tiledMap, Tileset* tileset)
 		return NULL;
 	}
 
-	SDL_SetRenderTarget(ge.renderer, texture);
+	SDL_SetRenderTarget(ge.getRenderer(), texture);
 	int i = 0;
 	for (int tileID : it->data)
 	{
@@ -95,7 +95,7 @@ SDL_Texture *createMap(mapdata::TiledMap tiledMap, Tileset* tileset)
 		i++;
 	}
 
-	SDL_SetRenderTarget(ge.renderer, NULL);
+	SDL_SetRenderTarget(ge.getRenderer(), NULL);
 
 	return texture;
 }
