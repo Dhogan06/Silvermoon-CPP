@@ -43,16 +43,16 @@ void LayerHandler::add(std::unique_ptr<Layer> layer)
 	m_requests.emplace(std::move(request));
 }
 
-void LayerHandler::remove(std::unique_ptr<Layer> layer)
+void LayerHandler::remove(Layer *layer)
 {
 	RemoveRequest request;
-	request.layer = &layer;
+	request.layer = layer;
 	m_requests.emplace(std::move(request));
 }
 
 void LayerHandler::replace(
 	std::unique_ptr<Layer> new_layer,
-	std::unique_ptr<Layer> *old_layer)
+	Layer *old_layer)
 {
 	ReplaceRequest request;
 	request.new_layer = std::move(new_layer);
@@ -62,36 +62,55 @@ void LayerHandler::replace(
 
 void LayerHandler::handleRequests()
 {
-	if (m_requests.empty()) return;
-	if (ReplaceRequest *req = std::get_if<ReplaceRequest>(&m_requests.front()))
+	while (!m_requests.empty())
 	{
-		req->new_layer->load();
-		req->old_layer->swap(req->new_layer);
-		req->new_layer->unload();
+		auto request = std::move(m_requests.front());
 		m_requests.pop();
-		return;
+
+		if (AddRequest *req = std::get_if<AddRequest>(&request))
+		{
+			req->layer->load();
+			m_activeLayers.push_back(std::move(req->layer));
+			continue;
+		}
+		if (RemoveRequest *req = std::get_if<RemoveRequest>(&request))
+		{
+			if (!req->layer) continue;
+			auto it = std::find_if(
+				m_activeLayers.begin(),
+				m_activeLayers.end(),
+				[req](const std::unique_ptr<Layer> &slot) { return slot.get() == req->layer; });
+				
+			if (it == m_activeLayers.end())
+				continue;
+			(*it)->unload();
+			it->reset();
+			continue;
+		}
+		if (ReplaceRequest *req = std::get_if<ReplaceRequest>(&request))
+		{
+			auto it = std::find_if(
+				m_activeLayers.begin(),
+				m_activeLayers.end(),
+				[req](const std::unique_ptr<Layer> &slot) { return slot.get() == req->old_layer; });
+				
+			if (it == m_activeLayers.end())
+				continue;
+			req->new_layer->load();
+			std::swap(req->new_layer, *it);
+			req->new_layer->unload();
+			continue;
+		}
 	}
-	if (RemoveRequest *req = std::get_if<RemoveRequest>(&m_requests.front()))
-	{
-		std::erase(m_activeLayers, *req->layer);
-		m_requests.pop();
-		return;
-	}
-	if (AddRequest *req = std::get_if<AddRequest>(&m_requests.front()))
-	{
-		req->layer->load();
-		m_activeLayers.push_back(std::move(req->layer));
-		m_requests.pop();
-		return;
-	}
+	std::erase_if(m_activeLayers, [](const std::unique_ptr<Layer> &layer) { return !layer; });
 }
 
-std::unique_ptr<Layer> *LayerHandler::getLayer(std::uint8_t index)
+Layer *LayerHandler::getLayer(std::uint8_t index)
 {
-	return &getActiveLayers()->at(index);
+	return getActiveLayers()->at(index).get();
 }
 
-std::unique_ptr<Layer> *LayerHandler::getLayer(std::string name)
+Layer *LayerHandler::getLayer(std::string name)
 {
 	auto it = std::find_if(
 		getActiveLayers()->begin(),
@@ -101,7 +120,7 @@ std::unique_ptr<Layer> *LayerHandler::getLayer(std::string name)
 	if (it == getActiveLayers()->end())
 		return nullptr;
 
-	return &*it;
+	return it->get();
 }
 
 // GameEngine
