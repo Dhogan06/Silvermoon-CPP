@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL3/SDL_render.h>
+#include "layers/layers.hpp"
 
 struct EntityTransform
 {
@@ -7,11 +8,7 @@ struct EntityTransform
 	float &y;
 	float &w;
 	float &h;
-	struct
-	{
-		float &x;
-		float &y;
-	} vel;
+	float &speed;
 };
 
 class Entity
@@ -26,10 +23,10 @@ class Entity
 	}
 	virtual ~Entity() = default;
 	virtual void update(double deltaTime) = 0;
-	virtual void render(SDL_Renderer *renderer) = 0;
+	virtual void render(Layer * layer) = 0;
 	inline EntityTransform getTransform()
 	{
-		return EntityTransform{ m_x, m_y, m_w, m_h, { m_vel.x, m_vel.y } };
+		return EntityTransform{ m_x, m_y, m_w, m_h, m_speed };
 	};
 
    private:
@@ -37,9 +34,5 @@ class Entity
 	float m_y;
 	float m_w = 32;
 	float m_h = 32;
-	struct
-	{
-		float x;
-		float y;
-	} m_vel;
+	float m_speed = 100;
 };

@@ -15,10 +15,8 @@ class Player : public Entity
 	{
 	}
 	~Player() = default;
-	void movement(double deltaTime);
+	void load();
+	void unload();
 	void update(double deltaTime);
-	void render();
-
-   private:
-	float m_speed = 100;
+	void render(Layer* layer);
 };

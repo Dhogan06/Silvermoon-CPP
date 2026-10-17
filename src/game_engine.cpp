@@ -13,6 +13,10 @@
 #include <variant>
 #include <vector>
 
+#include "SDL3/SDL_pixels.h"
+#include "SDL3/SDL_rect.h"
+#include "entity/entity.hpp"
+#include "layers/hud_layer.hpp"
 #include "layers/layers.hpp"
 #include "layers/start_layer.hpp"
 #include "layers/tutorial_layer.hpp"
@@ -80,9 +84,8 @@ void LayerHandler::handleRequests()
 				m_activeLayers.begin(),
 				m_activeLayers.end(),
 				[req](const std::unique_ptr<Layer> &slot) { return slot.get() == req->layer; });
-				
-			if (it == m_activeLayers.end())
-				continue;
+
+			if (it == m_activeLayers.end()) continue;
 			(*it)->unload();
 			it->reset();
 			continue;
@@ -93,9 +96,8 @@ void LayerHandler::handleRequests()
 				m_activeLayers.begin(),
 				m_activeLayers.end(),
 				[req](const std::unique_ptr<Layer> &slot) { return slot.get() == req->old_layer; });
-				
-			if (it == m_activeLayers.end())
-				continue;
+
+			if (it == m_activeLayers.end()) continue;
 			req->new_layer->load();
 			std::swap(req->new_layer, *it);
 			req->new_layer->unload();
@@ -117,10 +119,57 @@ Layer *LayerHandler::getLayer(std::string name)
 		getActiveLayers()->end(),
 		[name](const std::unique_ptr<Layer> &layer) { return layer->getName() == name; });
 
-	if (it == getActiveLayers()->end())
-		return nullptr;
+	if (it == getActiveLayers()->end()) return nullptr;
 
 	return it->get();
+}
+
+// RenderHandler
+void RenderHandler::render()
+{
+	GameEngine &ge = GameEngine::get();
+	if (m_jobs.empty()) return;
+	std::sort(
+		m_jobs.begin(),
+		m_jobs.end(),
+		[](RenderJob &jobA, RenderJob &jobB)
+		{
+			if (jobA.layer->getZIndex() != jobB.layer->getZIndex())
+				return jobA.layer->getZIndex() > jobB.layer->getZIndex();
+			return jobA.y < jobB.y;
+		});
+	while (!m_jobs.empty())
+	{
+		RenderJob job = m_jobs.back();
+		m_jobs.pop_back();
+		// if () continue;
+		struct
+		{
+			int x;
+			int y;
+		} ref;
+		if (Entity **entity = std::get_if<Entity *>(&m_renderRef))
+		{
+			EntityTransform et = (*entity)->getTransform();
+			ref.x = et.x;
+			ref.y = et.y;
+		}
+		else if (RenderRefPos *rrp = std::get_if<RenderRefPos>(&m_renderRef))
+		{
+			ref.x = rrp->x;
+			ref.y = rrp->y;
+		}
+		SDL_FRect rect{ job.x - ref.x + offset.x, job.y - ref.y + offset.y, job.w, job.h };
+		if (SDL_Color *color = std::get_if<SDL_Color>(&job.sprite))
+		{
+			SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
+			SDL_RenderFillRect(ge.getRenderer(), &rect);
+		}
+		else if (SDL_Texture **texture = std::get_if<SDL_Texture *>(&job.sprite))
+		{
+			SDL_RenderTexture(ge.getRenderer(), *texture, NULL, &rect);
+		}
+	}
 }
 
 // GameEngine
@@ -133,6 +182,7 @@ void GameEngine::update(double deltaTime)
 void GameEngine::render()
 {
 	getLayerHandler()->render();
+	getRenderHandler()->render();
 }
 
 std::int8_t GameEngine::init()
@@ -204,10 +254,9 @@ std::int8_t GameEngine::init()
 			return -1;
 		}
 	}
-
 	setupKeybinds();
-
-	getLayerHandler()->add(std::make_unique<StartLayer>("StartLayer", 5));
+	getLayerHandler()->add(std::make_unique<HUDLayer>());
+	getLayerHandler()->add(std::make_unique<StartLayer>());
 
 	std::srand(std::time({}));
 

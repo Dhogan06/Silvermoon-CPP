@@ -13,6 +13,7 @@ add_executable(Silvermoon
     layers/start_layer.cpp
     layers/menu_layer.cpp
     layers/tutorial_layer.cpp
+    layers/hud_layer.cpp
     map/map.cpp
     map/tileset.cpp
 )

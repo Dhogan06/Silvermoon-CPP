@@ -1,14 +1,40 @@
 #pragma once
 
 #include <string>
+
+#include "game_engine.hpp"
 #include "layers/layers.hpp"
 #include "map/map.hpp"
+
+class MapLayer : public Layer
+{
+   public:
+	MapLayer() : Layer("MapLayer", 0) {}
+	void load() { m_map.load(); }
+	void unload() { m_map.unload(); }
+	void update(double deltaTime) {}
+	void render()
+	{
+		GameEngine &ge = GameEngine::get();
+		int w, h;
+		SDL_GetWindowSize(ge.getWindow(), &w, &h);
+		RenderHandler::RenderJob job{ 0, 0, (float)w, (float)h, m_map.getMapTexture(), this };
+		ge.getRenderHandler()->registerJob(job);
+	}
+
+   private:
+	Map m_map = Map("assets/maps/tutorial.json");
+};
 
 class TutorialLayer : public Layer
 {
    public:
-	TutorialLayer(std::string name, std::uint8_t zIndex)
-		: Layer(name, zIndex)
+	TutorialLayer(
+		std::string name,
+		std::uint8_t zIndex)
+		: Layer(
+			  name,
+			  zIndex)
 	{
 	}
 	~TutorialLayer() = default;
@@ -16,6 +42,4 @@ class TutorialLayer : public Layer
 	void unload() override;
 	void update(double deltaTime) override;
 	void render() override;
-   private:
-	Map m_map = Map("assets/maps/tutorial.json");
 };

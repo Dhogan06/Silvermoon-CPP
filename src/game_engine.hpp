@@ -11,29 +11,28 @@
 #include <variant>
 #include <vector>
 
+#include "SDL3/SDL_pixels.h"
+#include "entity/entity.hpp"
 #include "layers/layers.hpp"
 
 class LayerHandler
 {
    public:
-    void update(double deltaTime);
-    void render();
-    
-    void add(std::unique_ptr<Layer> layer);
+	void update(double deltaTime);
+	void render();
+
+	void add(std::unique_ptr<Layer> layer);
 	void remove(Layer *layer);
 	void replace(
 		std::unique_ptr<Layer> new_layer,
 		Layer *old_layer);
-    
-    void handleRequests();
 
-	Layer * getLayer(std::uint8_t index);
-	Layer * getLayer(std::string name);
-	
-    inline std::vector<std::unique_ptr<Layer>> *const getActiveLayers()
-	{
-		return &m_activeLayers;
-	}
+	void handleRequests();
+
+	Layer *getLayer(std::uint8_t index);
+	Layer *getLayer(std::string name);
+
+	inline std::vector<std::unique_ptr<Layer>> *const getActiveLayers() { return &m_activeLayers; }
 
    private:
 	struct AddRequest
@@ -44,13 +43,47 @@ class LayerHandler
 	{
 		Layer *layer;
 	};
-    struct ReplaceRequest
-    {
-        std::unique_ptr<Layer> new_layer;
-        Layer *old_layer;
-    };
+	struct ReplaceRequest
+	{
+		std::unique_ptr<Layer> new_layer;
+		Layer *old_layer;
+	};
 	std::queue<std::variant<AddRequest, RemoveRequest, ReplaceRequest>> m_requests;
 	std::vector<std::unique_ptr<Layer>> m_activeLayers;
+};
+
+class RenderHandler
+{
+   public:
+	struct RenderJob
+	{
+		float x;
+		float y;
+		float w;
+		float h;
+		std::variant<SDL_Color, SDL_Texture *> sprite;
+		Layer *layer;
+	};
+	void render();
+	inline void registerJob(RenderJob job) { m_jobs.push_back(job); }
+	inline void setRenderReference(Entity *entity) { m_renderRef = entity; }
+	// TODO: implement this
+	// void setRenderReference(int x, int y);
+	inline void setOffset(int x, int y) { offset.x = x; offset.y = y; }
+
+   private:
+	struct RenderRefPos
+	{
+		float x;
+		float y;
+	};
+	struct
+	{
+		int x;
+		int y;
+	} offset;
+	std::vector<RenderJob> m_jobs;
+	std::variant<RenderRefPos, Entity *> m_renderRef;
 };
 
 class GameEngine
@@ -72,45 +105,20 @@ class GameEngine
 	void loop();
 	void cleanup();
 
-	inline auto const getFonts()
-	{
-		return m_fonts;
-	}
+	inline auto const getFonts() { return m_fonts; }
 
-	inline SDL_Window *getWindow()
-	{
-		return m_window;
-	}
-	inline SDL_Renderer *getRenderer()
-	{
-		return m_renderer;
-	}
-	inline TTF_TextEngine *getTextEngine()
-	{
-		return m_textEngine;
-	}
+	inline SDL_Window *getWindow() { return m_window; }
+	inline SDL_Renderer *getRenderer() { return m_renderer; }
+	inline TTF_TextEngine *getTextEngine() { return m_textEngine; }
 
-    inline LayerHandler* getLayerHandler()
-    {
-        return &m_layerHandler;
-    }
+	inline LayerHandler *getLayerHandler() { return &m_layerHandler; }
 
-	inline bool const isRunning()
-	{
-		return m_isRunning;
-	}
-	inline void setRunning(bool isRunning)
-	{
-		m_isRunning = isRunning;
-	}
-	inline bool const isStarted()
-	{
-		return m_isStarted;
-	}
-	inline void setStarted(bool isStarted)
-	{
-		m_isStarted = isStarted;
-	}
+	inline RenderHandler *getRenderHandler() { return &m_renderHandler; }
+
+	inline bool const isRunning() { return m_isRunning; }
+	inline void setRunning(bool isRunning) { m_isRunning = isRunning; }
+	inline bool const isStarted() { return m_isStarted; }
+	inline void setStarted(bool isStarted) { m_isStarted = isStarted; }
 
    private:
 	struct
@@ -122,7 +130,8 @@ class GameEngine
 	SDL_Window *m_window = nullptr;
 	SDL_Renderer *m_renderer = nullptr;
 	TTF_TextEngine *m_textEngine = nullptr;
-    LayerHandler m_layerHandler = LayerHandler();
+	LayerHandler m_layerHandler = LayerHandler();
+	RenderHandler m_renderHandler = RenderHandler();
 	bool m_isStarted = false;
 	bool m_isRunning = false;
 	GameEngine() = default;
