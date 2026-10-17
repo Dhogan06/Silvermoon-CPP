@@ -1,10 +1,10 @@
 {
     "activeFile": "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/tilesets/grass-water.json",
     "expandedProjectPaths": [
-        "maps",
+        "maps/out",
         "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/maps",
-        ".",
-        "maps/out"
+        "maps",
+        "."
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
     "fileStates": {
@@ -19,8 +19,8 @@
             "scale": 1.4388541666666665,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 239.77412582349962,
-                "y": 139.69449069716936
+                "x": 489.9732136393253,
+                "y": 260.9715485412293
             }
         },
         "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/tilesets/grass-water.json": {

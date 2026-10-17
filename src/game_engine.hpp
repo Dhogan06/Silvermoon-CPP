@@ -67,9 +67,8 @@ class RenderHandler
 	void render();
 	inline void registerJob(RenderJob job) { m_jobs.push_back(job); }
 	inline void setRenderReference(Entity *entity) { m_renderRef = entity; }
-	// TODO: implement this
-	// void setRenderReference(int x, int y);
-	inline void setOffset(int x, int y) { offset.x = x; offset.y = y; }
+	inline void setRenderReference(float x, float y) { m_renderRef = RenderRefPos{x, y}; }
+	inline void setOffset(float x, float y) { offset.x = x; offset.y = y; }
 
    private:
 	struct RenderRefPos
@@ -79,8 +78,8 @@ class RenderHandler
 	};
 	struct
 	{
-		int x;
-		int y;
+		float x;
+		float y;
 	} offset;
 	std::vector<RenderJob> m_jobs;
 	std::variant<RenderRefPos, Entity *> m_renderRef;

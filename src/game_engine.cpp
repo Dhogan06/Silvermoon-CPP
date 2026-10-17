@@ -159,7 +159,19 @@ void RenderHandler::render()
 			ref.x = rrp->x;
 			ref.y = rrp->y;
 		}
-		SDL_FRect rect{ job.x - ref.x + offset.x, job.y - ref.y + offset.y, job.w, job.h };
+		float x, y;
+		if (ref.x < offset.x)
+		{
+			ref.x = offset.x;
+		}
+		if (ref.y < offset.y)
+		{
+			ref.y = offset.y;
+		}
+		x = job.x - ref.x + offset.x;
+		y = job.y - ref.y + offset.y;
+
+		SDL_FRect rect{x, y, job.w, job.h };
 		if (SDL_Color *color = std::get_if<SDL_Color>(&job.sprite))
 		{
 			SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
