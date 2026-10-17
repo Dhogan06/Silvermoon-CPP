@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "SDL3/SDL_render.h"
 #include "game_engine.hpp"
 #include "layers/layers.hpp"
 #include "map/map.hpp"
@@ -16,8 +17,8 @@ class MapLayer : public Layer
 	void render()
 	{
 		GameEngine &ge = GameEngine::get();
-		int w, h;
-		SDL_GetWindowSize(ge.getWindow(), &w, &h);
+		float w, h;
+		SDL_GetTextureSize(m_map.getMapTexture(), &w, &h);
 		RenderHandler::RenderJob job{ 0, 0, (float)w, (float)h, m_map.getMapTexture(), this };
 		ge.getRenderHandler()->registerJob(job);
 	}
