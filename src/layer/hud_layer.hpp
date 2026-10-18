@@ -8,13 +8,13 @@ class HUDLayer : public Layer
 	HUDLayer()
 		: Layer(
 			  "HUDLayer",
-			  10)
+			  10,
+			  false,
+			  true)
 	{
 	}
 	void load() override;
 	void unload() override;
 	void update(double deltaTime) override;
 	void render() override;
-
-   private:
 };

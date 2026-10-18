@@ -15,12 +15,9 @@
 
 #include "entity/component/transform.hpp"
 #include "entity/entity.hpp"
-#include "layer/hud_layer.hpp"
 #include "layer/layer.hpp"
 #include "layer/start_layer.hpp"
-#include "layer/tutorial_layer.hpp"
 #include "metadata.hpp"
-#include "util/keybinds.hpp"
 
 // EntityHandler
 void EntityHandler::load() {}
@@ -138,63 +135,68 @@ Layer *LayerHandler::getLayer(std::string name)
 	return it->get();
 }
 
-// RenderHandler
 void RenderHandler::render()
 {
-	GameEngine &ge = GameEngine::get();
-	if (m_jobs.empty()) return;
-	std::sort(
-		m_jobs.begin(),
-		m_jobs.end(),
-		[](RenderJob &jobA, RenderJob &jobB)
-		{
-			if (jobA.layerZIndex != jobB.layerZIndex) return jobA.layerZIndex > jobB.layerZIndex;
-			return jobA.y < jobB.y;
-		});
-	while (!m_jobs.empty())
-	{
-		RenderJob job = m_jobs.back();
-		m_jobs.pop_back();
-		// if () continue;
-		struct
-		{
-			int x;
-			int y;
-		} ref;
-		if (Entity **entity = std::get_if<Entity *>(&m_renderRef))
-		{
-			TransformData td = (*entity)->getComponent<Transform>()->getTransformData();
-			ref.x = td.x;
-			ref.y = td.y;
-		}
-		else if (RenderRefPos *rrp = std::get_if<RenderRefPos>(&m_renderRef))
-		{
-			ref.x = rrp->x;
-			ref.y = rrp->y;
-		}
-		float x, y;
-		if (ref.x < offset.x)
-		{
-			ref.x = offset.x;
-		}
-		if (ref.y < offset.y)
-		{
-			ref.y = offset.y;
-		}
-		x = job.x - ref.x + offset.x;
-		y = job.y - ref.y + offset.y;
+    if (m_jobs.empty()) return;
+    GameEngine &ge = GameEngine::get();
 
-		SDL_FRect rect{ x, y, job.w, job.h };
-		if (SDL_Color *color = std::get_if<SDL_Color>(&job.sprite))
-		{
-			SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
-			SDL_RenderFillRect(ge.getRenderer(), &rect);
-		}
-		else if (SDL_Texture **texture = std::get_if<SDL_Texture *>(&job.sprite))
-		{
-			SDL_RenderTexture(ge.getRenderer(), *texture, NULL, &rect);
-		}
-	}
+    std::erase_if(m_jobs, [](const RenderJob &j) { return j.parentLayer == nullptr; });
+
+    std::stable_sort(m_jobs.begin(), m_jobs.end(),
+        [](const RenderJob &a, const RenderJob &b)
+        {
+            const int za = a.parentLayer->getZIndex() + a.zIndexOffset;
+            const int zb = b.parentLayer->getZIndex() + b.zIndexOffset;
+            if (za != zb) return za < zb;
+
+            if (a.parentLayer != b.parentLayer)
+                return std::less<const Layer *>{}(a.parentLayer, b.parentLayer);
+
+            if (a.parentLayer->isOrderByY()) return a.y < b.y;
+            return false;
+        });
+
+    float refX = 0, refY = 0;
+    if (Entity **entity = std::get_if<Entity *>(&m_renderRef))
+    {
+        TransformData td = (*entity)->getComponent<Transform>()->getTransformData();
+        refX = td.x;
+        refY = td.y;
+    }
+    else if (RenderRefPos *rrp = std::get_if<RenderRefPos>(&m_renderRef))
+    {
+        refX = rrp->x;
+        refY = rrp->y;
+    }
+    refX = std::max(refX, offset.x);
+    refY = std::max(refY, offset.y);
+
+    for (const RenderJob &job : m_jobs)
+    {
+        float x, y;
+        if (job.parentLayer->isRenderOnScreen())
+        {
+            x = job.x;
+            y = job.y;
+        }
+        else
+        {
+            x = job.x - refX + offset.x;
+            y = job.y - refY + offset.y;
+        }
+
+        SDL_FRect rect{ x, y, job.w, job.h };
+        if (const SDL_Color *color = std::get_if<SDL_Color>(&job.sprite))
+        {
+            SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
+            SDL_RenderFillRect(ge.getRenderer(), &rect);
+        }
+        else if (SDL_Texture *const *texture = std::get_if<SDL_Texture *>(&job.sprite))
+        {
+            SDL_RenderTexture(ge.getRenderer(), *texture, nullptr, &rect);
+        }
+    }
+    m_jobs.clear();
 }
 
 // GameEngine
@@ -280,8 +282,6 @@ std::int8_t GameEngine::init()
 		}
 	}
 
-	setupKeybinds();
-	getLayerHandler()->add(std::make_unique<HUDLayer>());
 	getLayerHandler()->add(std::make_unique<StartLayer>());
 
 	std::srand(std::time({}));
@@ -350,29 +350,20 @@ void proccessEvents()
 			case SDL_EVENT_KEY_DOWN:
 			{
 				std::uint32_t key = event.key.key;
-				if (keybinds.count(key) > 0)
+				if (ge.getKeybindHandler()->keyExists(key))
 				{
-					keybinds[key].pressed = true;
+					if (ge.getKeybindHandler()->getKeybind(key)->onKeyDown)
+						ge.getKeybindHandler()->getKeybind(key)->onKeyDown();
 				}
 				break;
 			}
 			case SDL_EVENT_KEY_UP:
 			{
-				if (!ge.isStarted())
-				{
-					if (event.key.key == SDLK_SPACE)
-					{
-						LayerHandler *lh = GameEngine::get().getLayerHandler();
-						lh->replace(
-							std::make_unique<TutorialLayer>("TutorialLayer", 5),
-							lh->getLayer("StartLayer"));
-						ge.setStarted(true);
-					}
-				}
 				std::uint32_t key = event.key.key;
-				if (keybinds.count(key) > 0)
+				if (ge.getKeybindHandler()->keyExists(key))
 				{
-					keybinds.at(key).pressed = false;
+					if (ge.getKeybindHandler()->getKeybind(key)->onKeyUp)
+						ge.getKeybindHandler()->getKeybind(key)->onKeyUp();
 				}
 				break;
 			}

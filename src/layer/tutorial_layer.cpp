@@ -4,18 +4,17 @@
 
 #include "SDL3/SDL_video.h"
 #include "entity/component/transform.hpp"
-#include "entity/entity.hpp"
 #include "entity/player.hpp"
 #include "game_engine.hpp"
 #include "layer/hud_layer.hpp"
-#include "layer/layer.hpp"
-#include "map/map.hpp"
 
 Player player;
 
 void TutorialLayer::load()
 {
+	GameEngine &ge = GameEngine::get();
 	player.load();
+	player.setParentLayer(this);
 	int x, y, w, h;
 	SDL_GetWindowSize(GameEngine::get().getWindow(), &w, &h);
 
@@ -24,15 +23,22 @@ void TutorialLayer::load()
 	x = (float)w / 2 - td.w / 2;
 	y = (float)h / 2 - td.h / 2;
 
-	GameEngine::get().getRenderHandler()->setRenderReference(&player);
-	GameEngine::get().getRenderHandler()->setOffset(x, y);
-	GameEngine::get().getLayerHandler()->add(std::make_unique<MapLayer>());
+	ge.getRenderHandler()->setRenderReference(&player);
+	ge.getRenderHandler()->setOffset(x, y);
+
+	ge.getLayerHandler()->add(std::make_unique<MapLayer>());
+	ge.getLayerHandler()->add(std::make_unique<HUDLayer>());
 }
 
 void TutorialLayer::unload()
 {
-	GameEngine::get().getLayerHandler()->remove(
-		GameEngine::get().getLayerHandler()->getLayer("MapLayer"));
+	GameEngine &ge = GameEngine::get();
+	ge.getLayerHandler()->remove(
+		ge.getLayerHandler()->getLayer("MapLayer"));
+
+	ge.getLayerHandler()->remove(
+		ge.getLayerHandler()->getLayer("HUDLayer"));
+
 }
 
 void TutorialLayer::update(double deltaTime)

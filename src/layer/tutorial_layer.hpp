@@ -14,7 +14,9 @@ class MapLayer : public Layer
 	MapLayer()
 		: Layer(
 			  "MapLayer",
-			  0)
+			  0,
+			  false,
+			  false)
 	{
 	}
 	void load() { m_map.load(); }
@@ -25,9 +27,13 @@ class MapLayer : public Layer
 		GameEngine &ge = GameEngine::get();
 		float w, h;
 		SDL_GetTextureSize(m_map.getMapTexture(), &w, &h);
-		RenderHandler::RenderJob job{
-			0, 0, (float)w, (float)h, m_map.getMapTexture(), this->getZIndex()
-		};
+		RenderHandler::RenderJob job;
+		job.x = 0;
+		job.y = 0;
+		job.w = (float)w;
+		job.h = (float)h;
+		job.sprite = m_map.getMapTexture();
+		job.parentLayer = this;
 		ge.getRenderHandler()->registerJob(job);
 	}
 
@@ -38,12 +44,10 @@ class MapLayer : public Layer
 class TutorialLayer : public Layer
 {
    public:
-	TutorialLayer(
-		std::string name,
-		std::uint8_t zIndex)
+	TutorialLayer()
 		: Layer(
-			  name,
-			  zIndex)
+			  "TutorialLayer",
+			  5)
 	{
 	}
 	~TutorialLayer() = default;

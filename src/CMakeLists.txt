@@ -11,7 +11,6 @@ add_executable(Silvermoon
     game_engine.cpp
     entity/player.cpp
     layer/start_layer.cpp
-    layer/menu_layer.cpp
     layer/tutorial_layer.cpp
     layer/hud_layer.cpp
     map/map.cpp

@@ -1,11 +1,30 @@
 #include "layer/start_layer.hpp"
 
+#include <memory>
+
+#include "SDL3/SDL_keycode.h"
 #include "SDL3/SDL_video.h"
 #include "game_engine.hpp"
+#include "layer/tutorial_layer.hpp"
 
-void StartLayer::load() {}
+void StartLayer::load()
+{
+	GameEngine &ge = GameEngine::get();
+	KeybindHandler::Keybind keybind;
+	keybind.key = SDLK_SPACE;
+	keybind.onKeyUp = [this]()
+	{
+		LayerHandler *lh = GameEngine::get().getLayerHandler();
+		lh->replace(std::make_unique<TutorialLayer>(), this);
+	};
+	ge.getKeybindHandler()->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(keybind)));
+}
 
-void StartLayer::unload() {}
+void StartLayer::unload()
+{
+	GameEngine &ge = GameEngine::get();
+	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_SPACE));
+}
 
 void StartLayer::update(double deltaTime) {}
 

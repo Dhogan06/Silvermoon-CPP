@@ -2,17 +2,14 @@
 
 #include <SDL3/SDL_render.h>
 
-#include <cstdint>
-#include <iostream>
 #include <memory>
+#include <utility>
 
+#include "SDL3/SDL_keycode.h"
 #include "SDL3/SDL_pixels.h"
 #include "SDL3/SDL_video.h"
-#include "entity/component/render.hpp"
 #include "entity/component/transform.hpp"
-#include "entity/entity.hpp"
 #include "game_engine.hpp"
-#include "util/keybinds.hpp"
 
 enum Direction
 {
@@ -21,6 +18,14 @@ enum Direction
 	Left,
 	Right,
 };
+
+struct
+{
+	bool up;
+	bool down;
+	bool left;
+	bool right;
+} keydowns;
 
 void move(
 	Direction direction,
@@ -52,49 +57,70 @@ void move(
 	}
 }
 
-void Player::load() 
+void Player::load()
 {
-	addComponent(std::make_unique<Render>(this));
+	GameEngine &ge = GameEngine::get();
+	KeybindHandler *kbh = ge.getKeybindHandler();
 	addComponent(std::make_unique<Transform>(this));
+
+	KeybindHandler::Keybind upKey;
+	upKey.key = SDLK_W;
+	upKey.onKeyDown = []() { keydowns.up = true; };
+	upKey.onKeyUp = []() { keydowns.up = false; };
+	kbh->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(upKey)));
+
+	KeybindHandler::Keybind downKey;
+	downKey.key = SDLK_S;
+	downKey.onKeyDown = []() { keydowns.down = true; };
+	downKey.onKeyUp = []() { keydowns.down = false; };
+	kbh->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(downKey)));
+
+	KeybindHandler::Keybind leftKey;
+	leftKey.key = SDLK_A;
+	leftKey.onKeyDown = []() { keydowns.left = true; };
+	leftKey.onKeyUp = []() { keydowns.left = false; };
+	kbh->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(leftKey)));
+
+	KeybindHandler::Keybind rightKey;
+	rightKey.key = SDLK_D;
+	rightKey.onKeyDown = []() { keydowns.right = true; };
+	rightKey.onKeyUp = []() { keydowns.right = false; };
+	kbh->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(rightKey)));
 }
 
-void Player::unload() {}
+void Player::unload()
+{
+	GameEngine &ge = GameEngine::get();
+	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_W));
+	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_S));
+	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_A));
+	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_D));
+}
 
 void Player::update(double deltaTime)
 {
 	GameEngine &ge = GameEngine::get();
 	TransformData dt = getComponent<Transform>()->getTransformData();
 
-	bool movementKeysPressed[] = {
-		keybinds[SDLK_W].pressed,
-		keybinds[SDLK_S].pressed,
-		keybinds[SDLK_A].pressed,
-		keybinds[SDLK_D].pressed,
-	};
-
-	std::uint8_t pressedCount = 0;
-	for (bool isPressed : movementKeysPressed)
-		if (isPressed) pressedCount++;
-
 	int windowWidth, windowHeight;
 	SDL_GetWindowSize(ge.getWindow(), &windowWidth, &windowHeight);
 
-	if (!(pressedCount > 0))
-	{
-		return;
-	}
-
-	if (movementKeysPressed[0]) move(Up, deltaTime, dt);
-	else if (movementKeysPressed[1]) move(Down, deltaTime, dt);
-	else if (movementKeysPressed[2]) move(Left, deltaTime, dt);
-	else if (movementKeysPressed[3]) move(Right, deltaTime, dt);
-	std::cout << dt.x << std::endl;
+	if (keydowns.up) move(Up, deltaTime, dt);
+	else if (keydowns.down) move(Down, deltaTime, dt);
+	else if (keydowns.left) move(Left, deltaTime, dt);
+	else if (keydowns.right) move(Right, deltaTime, dt);
 }
 
 void Player::render()
 {
 	GameEngine &ge = GameEngine::get();
 	TransformData dt = getComponent<Transform>()->getTransformData();
-	RenderHandler::RenderJob job{ dt.x, dt.y, dt.w, dt.h, SDL_Color{ 255, 0, 0, 255 }, 5 };
+	RenderHandler::RenderJob job;
+	job.x = dt.x;
+	job.y = dt.y;
+	job.w = dt.w;
+	job.h = dt.h;
+	job.sprite = SDL_Color{255, 0, 0, 255};
+	job.parentLayer = getParentLayer();
 	ge.getRenderHandler()->registerJob(job);
 }

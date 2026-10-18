@@ -4,6 +4,7 @@
 
 struct TransformData
 {
+    
 	float &x;
 	float &y;
 	float &w;

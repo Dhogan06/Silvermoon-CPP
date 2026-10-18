@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "entity/component/component.hpp"
+#include "layer/layer.hpp"
 
 class Entity
 {
@@ -23,11 +24,13 @@ class Entity
 		for (std::unique_ptr<Component> &c : m_components) c->render();
 	}
 
+	inline void setParentLayer(Layer *layer) { m_parentLayer = layer; }
+	inline Layer *getParentLayer() { return m_parentLayer; }
+
 	inline void addComponent(std::unique_ptr<Component> component)
 	{
 		m_components.push_back(std::move(component));
 	}
-
 	template <typename T>
 	inline T *getComponent()
 	{
@@ -40,5 +43,6 @@ class Entity
 	}
 
    private:
+	Layer *m_parentLayer;
 	std::vector<std::unique_ptr<Component>> m_components;
 };

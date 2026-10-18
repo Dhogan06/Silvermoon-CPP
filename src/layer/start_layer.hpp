@@ -10,7 +10,9 @@ class StartLayer : public Layer
 	StartLayer()
 		: Layer(
 			  "StartLayer",
-			  5)
+			  0,
+			  false,
+			  true)
 	{
 	}
 	~StartLayer() = default;

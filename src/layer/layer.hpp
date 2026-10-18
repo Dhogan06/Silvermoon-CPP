@@ -8,9 +8,13 @@ class Layer
    public:
 	Layer(
 		std::string name,
-		std::uint8_t zIndex)
+		std::uint8_t zIndex,
+		bool orderByY = true,
+		bool renderOnScreen = false)
 		: m_name(name)
 		, m_zIndex(zIndex)
+		, m_orderByY(orderByY)
+		, m_renderOnScreen(renderOnScreen)
 	{
 	}
 	virtual ~Layer() = default;
@@ -20,8 +24,13 @@ class Layer
 	virtual void render() = 0;
 	inline std::string const getName() { return m_name; }
 	inline std::uint8_t const getZIndex() { return m_zIndex; }
+	inline bool const isOrderByY() { return m_orderByY; }
+	inline bool const isRenderOnScreen() { return m_renderOnScreen; }
 
    private:
 	std::string m_name;
 	std::uint8_t m_zIndex;
+	bool m_orderByY;
+	bool m_renderOnScreen;
+
 };
