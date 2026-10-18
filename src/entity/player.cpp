@@ -3,9 +3,13 @@
 #include <SDL3/SDL_render.h>
 
 #include <cstdint>
+#include <iostream>
+#include <memory>
 
 #include "SDL3/SDL_pixels.h"
 #include "SDL3/SDL_video.h"
+#include "entity/component/render.hpp"
+#include "entity/component/transform.hpp"
 #include "entity/entity.hpp"
 #include "game_engine.hpp"
 #include "util/keybinds.hpp"
@@ -21,48 +25,45 @@ enum Direction
 void move(
 	Direction direction,
 	double deltaTime,
-	EntityTransform et)
-	{
-	
+	TransformData dt)
+{
 	switch (direction)
 	{
 		case Up:
 		{
-			et.y -= et.speed * deltaTime;
+			dt.y -= dt.speed * deltaTime;
 			break;
 		}
 		case Down:
 		{
-			et.y += et.speed * deltaTime;
+			dt.y += dt.speed * deltaTime;
 			break;
 		}
 		case Left:
 		{
-			et.x -= et.speed * deltaTime;
+			dt.x -= dt.speed * deltaTime;
 			break;
 		}
 		case Right:
 		{
-			et.x += et.speed * deltaTime;
+			dt.x += dt.speed * deltaTime;
 			break;
 		}
 	}
 }
 
-void Player::load()
+void Player::load() 
 {
-
+	addComponent(std::make_unique<Render>(this));
+	addComponent(std::make_unique<Transform>(this));
 }
 
-void Player::unload()
-{
-
-}
+void Player::unload() {}
 
 void Player::update(double deltaTime)
 {
 	GameEngine &ge = GameEngine::get();
-	EntityTransform et = getTransform();
+	TransformData dt = getComponent<Transform>()->getTransformData();
 
 	bool movementKeysPressed[] = {
 		keybinds[SDLK_W].pressed,
@@ -77,42 +78,23 @@ void Player::update(double deltaTime)
 
 	int windowWidth, windowHeight;
 	SDL_GetWindowSize(ge.getWindow(), &windowWidth, &windowHeight);
-	if (et.x < 0)
-	{
-		et.x = 0;
-		return;
-	}
-	if (et.y < 0)
-	{
-		et.y = 0;
-		return;
-	}
-	if (et.x + et.w > windowWidth)
-	{
-		et.x = windowWidth - et.w;
-		return;
-	}
-	if (et.y + et.h > windowHeight) 
-	{
-		et.y = windowHeight - et.h;
-		return;
-	}
 
 	if (!(pressedCount > 0))
 	{
 		return;
 	}
 
-	if (movementKeysPressed[0]) move(Up, deltaTime, et);
-	else if (movementKeysPressed[1]) move(Down, deltaTime, et);
-	else if (movementKeysPressed[2]) move(Left, deltaTime, et);
-	else if (movementKeysPressed[3]) move(Right, deltaTime, et);
+	if (movementKeysPressed[0]) move(Up, deltaTime, dt);
+	else if (movementKeysPressed[1]) move(Down, deltaTime, dt);
+	else if (movementKeysPressed[2]) move(Left, deltaTime, dt);
+	else if (movementKeysPressed[3]) move(Right, deltaTime, dt);
+	std::cout << dt.x << std::endl;
 }
 
-void Player::render(Layer* layer)
+void Player::render()
 {
 	GameEngine &ge = GameEngine::get();
-	EntityTransform et = getTransform();
-	RenderHandler::RenderJob job{et.x, et.y, et.w, et.h, SDL_Color{255, 0, 0, 255}, layer};
+	TransformData dt = getComponent<Transform>()->getTransformData();
+	RenderHandler::RenderJob job{ dt.x, dt.y, dt.w, dt.h, SDL_Color{ 255, 0, 0, 255 }, 5 };
 	ge.getRenderHandler()->registerJob(job);
 }

@@ -1,6 +1,8 @@
 #include "game_engine.hpp"
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
 
 #include <algorithm>
@@ -9,19 +11,31 @@
 #include <ctime>
 #include <iostream>
 #include <memory>
-#include <queue>
 #include <variant>
-#include <vector>
 
-#include "SDL3/SDL_pixels.h"
-#include "SDL3/SDL_rect.h"
+#include "entity/component/transform.hpp"
 #include "entity/entity.hpp"
-#include "layers/hud_layer.hpp"
-#include "layers/layers.hpp"
-#include "layers/start_layer.hpp"
-#include "layers/tutorial_layer.hpp"
+#include "layer/hud_layer.hpp"
+#include "layer/layer.hpp"
+#include "layer/start_layer.hpp"
+#include "layer/tutorial_layer.hpp"
 #include "metadata.hpp"
 #include "util/keybinds.hpp"
+
+// EntityHandler
+void EntityHandler::load() {}
+
+void EntityHandler::unload() {}
+
+void EntityHandler::update(double deltaTime) {}
+
+void EntityHandler::render() {}
+
+void EntityHandler::add(std::unique_ptr<Entity> entity) {}
+
+void EntityHandler::remove(Entity *entity) {}
+
+void EntityHandler::get(uint32_t index) {}
 
 // LayerHandler
 void LayerHandler::update(double deltaTime)
@@ -134,8 +148,7 @@ void RenderHandler::render()
 		m_jobs.end(),
 		[](RenderJob &jobA, RenderJob &jobB)
 		{
-			if (jobA.layer->getZIndex() != jobB.layer->getZIndex())
-				return jobA.layer->getZIndex() > jobB.layer->getZIndex();
+			if (jobA.layerZIndex != jobB.layerZIndex) return jobA.layerZIndex > jobB.layerZIndex;
 			return jobA.y < jobB.y;
 		});
 	while (!m_jobs.empty())
@@ -150,9 +163,9 @@ void RenderHandler::render()
 		} ref;
 		if (Entity **entity = std::get_if<Entity *>(&m_renderRef))
 		{
-			EntityTransform et = (*entity)->getTransform();
-			ref.x = et.x;
-			ref.y = et.y;
+			TransformData td = (*entity)->getComponent<Transform>()->getTransformData();
+			ref.x = td.x;
+			ref.y = td.y;
 		}
 		else if (RenderRefPos *rrp = std::get_if<RenderRefPos>(&m_renderRef))
 		{
@@ -171,7 +184,7 @@ void RenderHandler::render()
 		x = job.x - ref.x + offset.x;
 		y = job.y - ref.y + offset.y;
 
-		SDL_FRect rect{x, y, job.w, job.h };
+		SDL_FRect rect{ x, y, job.w, job.h };
 		if (SDL_Color *color = std::get_if<SDL_Color>(&job.sprite))
 		{
 			SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
@@ -266,6 +279,7 @@ std::int8_t GameEngine::init()
 			return -1;
 		}
 	}
+
 	setupKeybinds();
 	getLayerHandler()->add(std::make_unique<HUDLayer>());
 	getLayerHandler()->add(std::make_unique<StartLayer>());
@@ -294,7 +308,7 @@ void GameEngine::loop()
 
 		while (accumulator >= (double)1 / 60)
 		{
-			update(accumulator);
+			update(deltaTime);
 			accumulator -= (double)1 / 60;
 		}
 		LAST = NOW;
@@ -310,9 +324,9 @@ void GameEngine::loop()
 
 void GameEngine::cleanup()
 {
-	TTF_CloseFont(getFonts().pixelify12);
-	TTF_CloseFont(getFonts().pixelify24);
-	TTF_CloseFont(getFonts().pixelify48);
+	TTF_CloseFont(getFonts()->pixelify12);
+	TTF_CloseFont(getFonts()->pixelify24);
+	TTF_CloseFont(getFonts()->pixelify48);
 	TTF_DestroyRendererTextEngine(getTextEngine());
 	SDL_DestroyRenderer(getRenderer());
 	SDL_DestroyWindow(getWindow());

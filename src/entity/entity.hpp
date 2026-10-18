@@ -1,38 +1,44 @@
 #pragma once
 #include <SDL3/SDL_render.h>
-#include "layers/layers.hpp"
 
-struct EntityTransform
-{
-	float &x;
-	float &y;
-	float &w;
-	float &h;
-	float &speed;
-};
+#include <memory>
+#include <vector>
+
+#include "entity/component/component.hpp"
 
 class Entity
 {
    public:
-	Entity(
-		float x,
-		float y)
-		: m_x(x)
-		, m_y(y)
-	{
-	}
+	Entity() = default;
 	virtual ~Entity() = default;
-	virtual void update(double deltaTime) = 0;
-	virtual void render(Layer * layer) = 0;
-	inline EntityTransform getTransform()
+	virtual void load() = 0;
+	virtual void unload() = 0;
+
+	inline void update(double deltaTime)
 	{
-		return EntityTransform{ m_x, m_y, m_w, m_h, m_speed };
-	};
+		for (std::unique_ptr<Component> &c : m_components) c->update(deltaTime);
+	}
+	inline void render()
+	{
+		for (std::unique_ptr<Component> &c : m_components) c->render();
+	}
+
+	inline void addComponent(std::unique_ptr<Component> component)
+	{
+		m_components.push_back(std::move(component));
+	}
+
+	template <typename T>
+	inline T *getComponent()
+	{
+		for (std::unique_ptr<Component> &c : m_components)
+		{
+			T *casted = dynamic_cast<T *>(c.get());
+			if (casted) return casted;
+		}
+		return nullptr;
+	}
 
    private:
-	float m_x;
-	float m_y;
-	float m_w = 32;
-	float m_h = 32;
-	float m_speed = 100;
+	std::vector<std::unique_ptr<Component>> m_components;
 };

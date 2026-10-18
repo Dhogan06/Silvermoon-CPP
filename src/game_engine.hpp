@@ -1,5 +1,6 @@
 #pragma once
 
+#include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <memory.h>
@@ -11,9 +12,24 @@
 #include <variant>
 #include <vector>
 
-#include "SDL3/SDL_pixels.h"
 #include "entity/entity.hpp"
-#include "layers/layers.hpp"
+#include "layer/layer.hpp"
+
+class EntityHandler
+{
+   public:
+	void load();
+	void unload();
+	void update(double deltaTime);
+	void render();
+
+	void add(std::unique_ptr<Entity> entity);
+	void remove(Entity *);
+	void get(uint32_t index);
+
+   private:
+	std::vector<std::unique_ptr<Entity>> entities;
+};
 
 class LayerHandler
 {
@@ -62,13 +78,26 @@ class RenderHandler
 		float w;
 		float h;
 		std::variant<SDL_Color, SDL_Texture *> sprite;
-		Layer *layer;
+		std::uint8_t layerZIndex;
 	};
+
 	void render();
-	inline void registerJob(RenderJob job) { m_jobs.push_back(job); }
+
+	inline void registerJob(RenderJob &job) { m_jobs.push_back(job); }
 	inline void setRenderReference(Entity *entity) { m_renderRef = entity; }
-	inline void setRenderReference(float x, float y) { m_renderRef = RenderRefPos{x, y}; }
-	inline void setOffset(float x, float y) { offset.x = x; offset.y = y; }
+	inline void setRenderReference(
+		float x,
+		float y)
+	{
+		m_renderRef = RenderRefPos{ x, y };
+	}
+	inline void setOffset(
+		float x,
+		float y)
+	{
+		offset.x = x;
+		offset.y = y;
+	}
 
    private:
 	struct RenderRefPos
@@ -104,7 +133,7 @@ class GameEngine
 	void loop();
 	void cleanup();
 
-	inline auto const getFonts() { return m_fonts; }
+	inline auto const getFonts() { return &m_fonts; }
 
 	inline SDL_Window *getWindow() { return m_window; }
 	inline SDL_Renderer *getRenderer() { return m_renderer; }

@@ -1,12 +1,12 @@
 #pragma once
 
-#include <memory>
-#include <string>
-
 #include <SDL3/SDL_render.h>
 
+#include <memory>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
+#include <string>
+
 #include "map/tileset.hpp"
 
 namespace mapdata
@@ -103,18 +103,16 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 class Map
 {
    public:
-    Map(std::string path);
-    ~Map() = default;
-    void load();
-    void unload();
-    inline SDL_Texture* const getMapTexture()
-    {
-        return m_mapTexture;
-    }
+	Map(std::string path);
+	~Map() = default;
+	void load();
+	void unload();
+	inline SDL_Texture *const getMapTexture() { return m_mapTexture; }
+
    private:
-    std::string m_path;
-    mapdata::TiledMap m_mapData;
-    std::unique_ptr<Tileset> m_tilesets;
-    SDL_Texture* m_mapTexture;
-    void m_createMap();
+	std::string m_path;
+	mapdata::TiledMap m_mapData;
+	std::unique_ptr<Tileset> m_tilesets;
+	SDL_Texture *m_mapTexture;
+	void m_createMap();
 };

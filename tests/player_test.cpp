@@ -1,6 +1,7 @@
+#include "entity/player.hpp"
+
 #include <gtest/gtest.h>
 
-#include "entity/player.hpp"
 #include "entity/entity.hpp"
 
 TEST(
@@ -12,7 +13,7 @@ TEST(
 	/*
 	Test if player was created correctly
 	*/
-	
+
 	EntityTransform et = player.getTransform();
 	EXPECT_EQ(et.x, 100);
 	EXPECT_EQ(et.y, 100);

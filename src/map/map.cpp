@@ -1,51 +1,49 @@
-#include <algorithm>
-#include <cstddef>
-#include <fstream>
-#include <iostream>
-#include <memory>
-#include <stdexcept>
-#include <string>
-#include <vector>
+#include "map/map.hpp"
 
 #include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_surface.h>
 
+#include <algorithm>
+#include <cstddef>
+#include <fstream>
+#include <iostream>
 #include <nlohmann/json.hpp>
-#include "map/tileset.hpp"
-#include "nlohmann/json_fwd.hpp"
+#include <nlohmann/json_fwd.hpp>
+#include <stdexcept>
+#include <string>
 
-#include "map/map.hpp"
 #include "game_engine.hpp"
+#include "map/tileset.hpp"
 
 using json = nlohmann::json;
 
-Map::Map(std::string path) : m_path(path)
+Map::Map(std::string path)
+	: m_path(path)
 {
 	std::ifstream in(path);
-	if (!in)
-		throw std::runtime_error("Cannot open: " + path);
+	if (!in) throw std::runtime_error("Cannot open: " + path);
 	m_mapData = json::parse(in).get<mapdata::TiledMap>();
 
 	m_tilesets = std::make_unique<Tileset>(m_mapData.tilesets[0].source);
 }
 
-void drawTileToMap(int tileID, int x, int y, Tileset* tileset)
+void drawTileToMap(
+	int tileID,
+	int x,
+	int y,
+	Tileset *tileset)
 {
 	// if (tileID - 1 < 0) return;
 	int tileWidth = tileset->getTilesetData()->tilewidth;
 	int tileHeight = tileset->getTilesetData()->tileheight;
 	int columns = tileset->getTilesetData()->columns;
-	SDL_Texture* texture = tileset->getTileset();
-	SDL_FRect srcrect
-	{
-		(float)((tileID-1) % columns * tileWidth),
-		(float)((tileID-1) / columns * tileHeight),
-		(float)tileWidth,
-		(float)tileHeight
-	};
-	SDL_FRect dstrect
-	{
+	SDL_Texture *texture = tileset->getTileset();
+	SDL_FRect srcrect{ (float)((tileID - 1) % columns * tileWidth),
+					   (float)((tileID - 1) / columns * tileHeight),
+					   (float)tileWidth,
+					   (float)tileHeight };
+	SDL_FRect dstrect{
 		(float)x,
 		(float)y,
 		(float)tileWidth,
@@ -54,7 +52,9 @@ void drawTileToMap(int tileID, int x, int y, Tileset* tileset)
 	SDL_RenderTexture(GameEngine::get().getRenderer(), texture, &srcrect, &dstrect);
 }
 
-SDL_Texture *createMap(mapdata::TiledMap tiledMap, Tileset* tileset)
+SDL_Texture *createMap(
+	mapdata::TiledMap tiledMap,
+	Tileset *tileset)
 {
 	GameEngine &ge = GameEngine::get();
 	SDL_Texture *texture;
@@ -64,8 +64,7 @@ SDL_Texture *createMap(mapdata::TiledMap tiledMap, Tileset* tileset)
 		tiledMap.layers.end(),
 		[](const mapdata::Layer &layer) { return layer.type == "tilelayer"; });
 
-	if (it == tiledMap.layers.end())
-		return NULL;
+	if (it == tiledMap.layers.end()) return NULL;
 
 	int mapWidth = it->width;
 	int mapHeight = it->height;

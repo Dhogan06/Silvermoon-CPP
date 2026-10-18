@@ -6,17 +6,10 @@
 class Player : public Entity
 {
    public:
-	Player(
-		float x,
-		float y)
-		: Entity(
-			  x,
-			  y)
-	{
-	}
+	Player() {}
 	~Player() = default;
 	void load();
 	void unload();
 	void update(double deltaTime);
-	void render(Layer* layer);
+	void render();
 };
