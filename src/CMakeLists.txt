@@ -9,6 +9,9 @@ configure_file(
 add_executable(Silvermoon
     main.cpp
     game_engine.cpp
+    render_handler.cpp
+    layer_handler.cpp
+    entity_handler.cpp
     entity/player.cpp
     layer/start_layer.cpp
     layer/tutorial_layer.cpp

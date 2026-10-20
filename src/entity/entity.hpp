@@ -15,11 +15,11 @@ class Entity
 	virtual void load() = 0;
 	virtual void unload() = 0;
 
-	inline void update(double deltaTime)
+	virtual inline void update(double deltaTime)
 	{
 		for (std::unique_ptr<Component> &c : m_components) c->update(deltaTime);
 	}
-	inline void render()
+	virtual inline void render()
 	{
 		for (std::unique_ptr<Component> &c : m_components) c->render();
 	}

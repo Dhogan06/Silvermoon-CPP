@@ -9,66 +9,11 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
-#include <queue>
-#include <string>
-#include <variant>
 #include <vector>
 
-#include "entity/entity.hpp"
-#include "layer/layer.hpp"
-
-class EntityHandler
-{
-   public:
-	void load();
-	void unload();
-	void update(double deltaTime);
-	void render();
-
-	void add(std::unique_ptr<Entity> entity);
-	void remove(Entity *);
-	void get(uint32_t index);
-
-   private:
-	std::vector<std::unique_ptr<Entity>> entities;
-};
-
-class LayerHandler
-{
-   public:
-	void update(double deltaTime);
-	void render();
-
-	void add(std::unique_ptr<Layer> layer);
-	void remove(Layer *layer);
-	void replace(
-		std::unique_ptr<Layer> new_layer,
-		Layer *old_layer);
-
-	void handleRequests();
-
-	Layer *getLayer(std::uint8_t index);
-	Layer *getLayer(std::string name);
-
-	inline std::vector<std::unique_ptr<Layer>> *const getActiveLayers() { return &m_activeLayers; }
-
-   private:
-	struct AddRequest
-	{
-		std::unique_ptr<Layer> layer;
-	};
-	struct RemoveRequest
-	{
-		Layer *layer;
-	};
-	struct ReplaceRequest
-	{
-		std::unique_ptr<Layer> new_layer;
-		Layer *old_layer;
-	};
-	std::queue<std::variant<AddRequest, RemoveRequest, ReplaceRequest>> m_requests;
-	std::vector<std::unique_ptr<Layer>> m_activeLayers;
-};
+#include "entity_handler.hpp"
+#include "layer_handler.hpp"
+#include "render_handler.hpp"
 
 class KeybindHandler
 {
@@ -113,50 +58,6 @@ class KeybindHandler
 	std::vector<std::unique_ptr<Keybind>> m_keybinds;
 };
 
-class RenderHandler
-{
-   public:
-	struct RenderJob
-	{
-		float x = 0, y = 0, w = 0, h = 0;
-		std::variant<SDL_Color, SDL_Texture *> sprite;
-		Layer *parentLayer = nullptr;
-		std::uint8_t zIndexOffset = 0;
-	};
-
-	void render();
-
-	inline void registerJob(RenderJob &job) { m_jobs.push_back(job); }
-	inline void setRenderReference(Entity *entity) { m_renderRef = entity; }
-	inline void setRenderReference(
-		float x,
-		float y)
-	{
-		m_renderRef = RenderRefPos{ x, y };
-	}
-	inline void setOffset(
-		float x,
-		float y)
-	{
-		offset.x = x;
-		offset.y = y;
-	}
-
-   private:
-	struct RenderRefPos
-	{
-		float x;
-		float y;
-	};
-	struct
-	{
-		float x;
-		float y;
-	} offset;
-	std::vector<RenderJob> m_jobs;
-	std::variant<RenderRefPos, Entity *> m_renderRef;
-};
-
 class GameEngine
 {
    public:
@@ -185,6 +86,7 @@ class GameEngine
 	inline LayerHandler *getLayerHandler() { return &m_layerHandler; }
 	inline RenderHandler *getRenderHandler() { return &m_renderHandler; }
 	inline KeybindHandler *getKeybindHandler() { return &m_keybindHandler; }
+	inline EntityHandler *getEntityHandler() { return &m_entityHandler; }
 
 	inline bool const isRunning() { return m_isRunning; }
 	inline void setRunning(bool isRunning) { m_isRunning = isRunning; }
@@ -201,9 +103,10 @@ class GameEngine
 	SDL_Window *m_window = nullptr;
 	SDL_Renderer *m_renderer = nullptr;
 	TTF_TextEngine *m_textEngine = nullptr;
-	LayerHandler m_layerHandler = LayerHandler();
 	RenderHandler m_renderHandler = RenderHandler();
 	KeybindHandler m_keybindHandler = KeybindHandler();
+	LayerHandler m_layerHandler = LayerHandler();
+	EntityHandler m_entityHandler = EntityHandler();
 	bool m_isStarted = false;
 	bool m_isRunning = false;
 	GameEngine() = default;

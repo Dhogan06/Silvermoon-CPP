@@ -5,6 +5,7 @@
 #include <SDL3_image/SDL_image.h>
 
 #include <fstream>
+#include <iostream>
 #include <nlohmann/detail/macro_scope.hpp>
 #include <nlohmann/json.hpp>
 
@@ -17,6 +18,10 @@ void Tileset::load()
 	std::ifstream ifstream(m_path);
 	m_tilesetData = json::parse(ifstream).get<tilesetdata::TilesetData>();
 	SDL_IOStream *iostream = SDL_IOFromFile(m_tilesetData.image.c_str(), "r");
+	if (!iostream)
+	{
+		std::cerr << "Error: Could not load: " << m_tilesetData.image.c_str() << std::endl;
+	}
 	m_tileset = IMG_LoadTexture_IO(GameEngine::get().getRenderer(), iostream, true);
 }
 

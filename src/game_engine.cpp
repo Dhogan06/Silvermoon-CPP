@@ -5,211 +5,28 @@
 #include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
 
-#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <ctime>
 #include <iostream>
-#include <memory>
-#include <variant>
 
-#include "entity/component/transform.hpp"
-#include "entity/entity.hpp"
-#include "layer/layer.hpp"
-#include "layer/start_layer.hpp"
 #include "metadata.hpp"
+#include "layer/start_layer.hpp"
 
-// EntityHandler
-void EntityHandler::load() {}
-
-void EntityHandler::unload() {}
-
-void EntityHandler::update(double deltaTime) {}
-
-void EntityHandler::render() {}
-
-void EntityHandler::add(std::unique_ptr<Entity> entity) {}
-
-void EntityHandler::remove(Entity *entity) {}
-
-void EntityHandler::get(uint32_t index) {}
-
-// LayerHandler
-void LayerHandler::update(double deltaTime)
-{
-	for (std::unique_ptr<Layer> &layer : *getActiveLayers())
-	{
-		layer->update(deltaTime);
-	}
-}
-
-void LayerHandler::render()
-{
-	for (std::unique_ptr<Layer> &layer : *getActiveLayers())
-	{
-		layer->render();
-	}
-}
-
-void LayerHandler::add(std::unique_ptr<Layer> layer)
-{
-	AddRequest request;
-	request.layer = std::move(layer);
-	m_requests.emplace(std::move(request));
-}
-
-void LayerHandler::remove(Layer *layer)
-{
-	RemoveRequest request;
-	request.layer = layer;
-	m_requests.emplace(std::move(request));
-}
-
-void LayerHandler::replace(
-	std::unique_ptr<Layer> new_layer,
-	Layer *old_layer)
-{
-	ReplaceRequest request;
-	request.new_layer = std::move(new_layer);
-	request.old_layer = old_layer;
-	m_requests.emplace(std::move(request));
-}
-
-void LayerHandler::handleRequests()
-{
-	while (!m_requests.empty())
-	{
-		auto request = std::move(m_requests.front());
-		m_requests.pop();
-
-		if (AddRequest *req = std::get_if<AddRequest>(&request))
-		{
-			req->layer->load();
-			m_activeLayers.push_back(std::move(req->layer));
-			continue;
-		}
-		if (RemoveRequest *req = std::get_if<RemoveRequest>(&request))
-		{
-			if (!req->layer) continue;
-			auto it = std::find_if(
-				m_activeLayers.begin(),
-				m_activeLayers.end(),
-				[req](const std::unique_ptr<Layer> &slot) { return slot.get() == req->layer; });
-
-			if (it == m_activeLayers.end()) continue;
-			(*it)->unload();
-			it->reset();
-			continue;
-		}
-		if (ReplaceRequest *req = std::get_if<ReplaceRequest>(&request))
-		{
-			auto it = std::find_if(
-				m_activeLayers.begin(),
-				m_activeLayers.end(),
-				[req](const std::unique_ptr<Layer> &slot) { return slot.get() == req->old_layer; });
-
-			if (it == m_activeLayers.end()) continue;
-			req->new_layer->load();
-			std::swap(req->new_layer, *it);
-			req->new_layer->unload();
-			continue;
-		}
-	}
-	std::erase_if(m_activeLayers, [](const std::unique_ptr<Layer> &layer) { return !layer; });
-}
-
-Layer *LayerHandler::getLayer(std::uint8_t index)
-{
-	return getActiveLayers()->at(index).get();
-}
-
-Layer *LayerHandler::getLayer(std::string name)
-{
-	auto it = std::find_if(
-		getActiveLayers()->begin(),
-		getActiveLayers()->end(),
-		[name](const std::unique_ptr<Layer> &layer) { return layer->getName() == name; });
-
-	if (it == getActiveLayers()->end()) return nullptr;
-
-	return it->get();
-}
-
-void RenderHandler::render()
-{
-    if (m_jobs.empty()) return;
-    GameEngine &ge = GameEngine::get();
-
-    std::erase_if(m_jobs, [](const RenderJob &j) { return j.parentLayer == nullptr; });
-
-    std::stable_sort(m_jobs.begin(), m_jobs.end(),
-        [](const RenderJob &a, const RenderJob &b)
-        {
-            const int za = a.parentLayer->getZIndex() + a.zIndexOffset;
-            const int zb = b.parentLayer->getZIndex() + b.zIndexOffset;
-            if (za != zb) return za < zb;
-
-            if (a.parentLayer != b.parentLayer)
-                return std::less<const Layer *>{}(a.parentLayer, b.parentLayer);
-
-            if (a.parentLayer->isOrderByY()) return a.y < b.y;
-            return false;
-        });
-
-    float refX = 0, refY = 0;
-    if (Entity **entity = std::get_if<Entity *>(&m_renderRef))
-    {
-        TransformData td = (*entity)->getComponent<Transform>()->getTransformData();
-        refX = td.x;
-        refY = td.y;
-    }
-    else if (RenderRefPos *rrp = std::get_if<RenderRefPos>(&m_renderRef))
-    {
-        refX = rrp->x;
-        refY = rrp->y;
-    }
-    refX = std::max(refX, offset.x);
-    refY = std::max(refY, offset.y);
-
-    for (const RenderJob &job : m_jobs)
-    {
-        float x, y;
-        if (job.parentLayer->isRenderOnScreen())
-        {
-            x = job.x;
-            y = job.y;
-        }
-        else
-        {
-            x = job.x - refX + offset.x;
-            y = job.y - refY + offset.y;
-        }
-
-        SDL_FRect rect{ x, y, job.w, job.h };
-        if (const SDL_Color *color = std::get_if<SDL_Color>(&job.sprite))
-        {
-            SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
-            SDL_RenderFillRect(ge.getRenderer(), &rect);
-        }
-        else if (SDL_Texture *const *texture = std::get_if<SDL_Texture *>(&job.sprite))
-        {
-            SDL_RenderTexture(ge.getRenderer(), *texture, nullptr, &rect);
-        }
-    }
-    m_jobs.clear();
-}
 
 // GameEngine
 void GameEngine::update(double deltaTime)
 {
 	getLayerHandler()->handleRequests();
 	getLayerHandler()->update(deltaTime);
+	getEntityHandler()->update(deltaTime);
 }
 
 void GameEngine::render()
 {
-	getLayerHandler()->render();
 	getRenderHandler()->render();
+	getLayerHandler()->render();
+	getEntityHandler()->render();
 }
 
 std::int8_t GameEngine::init()

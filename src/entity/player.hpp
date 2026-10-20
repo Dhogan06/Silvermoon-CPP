@@ -8,8 +8,8 @@ class Player : public Entity
    public:
 	Player() {}
 	~Player() = default;
-	void load();
-	void unload();
-	void update(double deltaTime);
-	void render();
+	void load() override;
+	void unload() override;
+	void update(double deltaTime) override;
+	void render() override;
 };

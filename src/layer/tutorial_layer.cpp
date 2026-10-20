@@ -2,51 +2,53 @@
 
 #include <memory>
 
-#include "SDL3/SDL_video.h"
-#include "entity/component/transform.hpp"
+#include "SDL3/SDL_render.h"
 #include "entity/player.hpp"
 #include "game_engine.hpp"
 #include "layer/hud_layer.hpp"
 
-Player player;
-
 void TutorialLayer::load()
 {
 	GameEngine &ge = GameEngine::get();
-	player.load();
-	player.setParentLayer(this);
-	int x, y, w, h;
-	SDL_GetWindowSize(GameEngine::get().getWindow(), &w, &h);
+	
+	m_map.load();
 
-	TransformData td = player.getComponent<Transform>()->getTransformData();
+	float w, h;
+	SDL_GetTextureSize(m_map.getMapTexture(), &w, &h);
+	ge.getRenderHandler()->setWorldBounds(0, 0, w, h);
 
-	x = (float)w / 2 - td.w / 2;
-	y = (float)h / 2 - td.h / 2;
-
-	ge.getRenderHandler()->setRenderReference(&player);
-	ge.getRenderHandler()->setOffset(x, y);
-
-	ge.getLayerHandler()->add(std::make_unique<MapLayer>());
+	std::unique_ptr<Player> player = std::make_unique<Player>();
+	player->setParentLayer(this);
+	ge.getEntityHandler()->add(std::move(player));
+	
 	ge.getLayerHandler()->add(std::make_unique<HUDLayer>());
 }
 
 void TutorialLayer::unload()
 {
 	GameEngine &ge = GameEngine::get();
-	ge.getLayerHandler()->remove(
-		ge.getLayerHandler()->getLayer("MapLayer"));
-
-	ge.getLayerHandler()->remove(
-		ge.getLayerHandler()->getLayer("HUDLayer"));
-
+	
+	ge.getLayerHandler()->remove(ge.getLayerHandler()->getLayer("HUDLayer"));
+	m_map.unload();
 }
 
 void TutorialLayer::update(double deltaTime)
 {
-	player.update(deltaTime);
 }
 
 void TutorialLayer::render()
 {
-	player.render();
+	GameEngine &ge = GameEngine::get();
+	float w, h;
+	SDL_GetTextureSize(m_map.getMapTexture(), &w, &h);
+	RenderHandler::RenderJob job;
+	job.x = 0;
+	job.y = 0;
+	job.w = (float)w;
+	job.h = (float)h;
+	job.sprite = m_map.getMapTexture();
+	job.parentLayer = this;
+	job.orderByY = false;
+	// job.zIndexOffset = -this->getZIndex();
+	ge.getRenderHandler()->registerJob(job);
 }

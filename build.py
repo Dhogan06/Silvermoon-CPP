@@ -96,6 +96,10 @@ def execute_pipeline(platform, mode, run_game, is_static, skip_tests, root_build
         else:
             run_command(["cmake", "--build", cache_base, "--target", "run"])
 
+def execute_debug(file):
+    print("\n--- Running debugger---")
+    run_command(["gdb", file])
+
 def clean_workspace(remove_vendored, root_build_dir):
     """Scours the project workspace of generated build tracking structures."""
     print("\n--- Scrubbing Build Workspaces ---")
@@ -141,6 +145,9 @@ def main():
     test_parser.add_argument("--static", action="store_true", help="Bind static library configuration requirements")
     test_parser.add_argument("-o", "--output", default="build", help="Specify a custom root build output directory (Default: 'build')")
 
+    debug_parser = subparsers.add_parser("debug", help="Use gdb to debug program")
+    debug_parser.add_argument("-f", "--file", default=f"build/out/{get_project_version()}/linux/debug/Silvermoon", help="Specify the binary to use for debugging (Default: 'build/out/{get_project_version()}/linux/debug')")
+
     clean_parser = subparsers.add_parser("clean", help="Erase generated compilation binaries and tracking directories")
     clean_parser.add_argument("--all", action="store_true", help="Wipe the third-party 'vendored/' cache folder alongside build paths")
     clean_parser.add_argument("-o", "--output", default="build", help="Specify the custom root build output directory to delete")
@@ -151,6 +158,8 @@ def main():
         clean_workspace(args.all, args.output)
     elif args.command == "build":
         execute_pipeline(args.platform, args.mode, args.run, args.static, args.no_tests, args.output)
+    elif args.command == "debug":
+        execute_debug(args.file)
     elif args.command == "test":
         version = get_project_version()
         suffix = "_static" if args.static else ""

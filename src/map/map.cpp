@@ -107,6 +107,6 @@ void Map::load()
 
 void Map::unload()
 {
-	m_tilesets->unload();
 	SDL_DestroyTexture(m_mapTexture);
+	m_tilesets->unload();
 }

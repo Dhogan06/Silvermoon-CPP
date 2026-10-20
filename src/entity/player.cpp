@@ -9,6 +9,7 @@
 #include "SDL3/SDL_pixels.h"
 #include "SDL3/SDL_video.h"
 #include "entity/component/transform.hpp"
+#include "entity/entity.hpp"
 #include "game_engine.hpp"
 
 enum Direction
@@ -60,8 +61,23 @@ void move(
 void Player::load()
 {
 	GameEngine &ge = GameEngine::get();
-	KeybindHandler *kbh = ge.getKeybindHandler();
+	
 	addComponent(std::make_unique<Transform>(this));
+	
+	// Set player as rendering referance for scrolling world (Camera).
+	int x, y, w, h;
+	SDL_GetWindowSize(GameEngine::get().getWindow(), &w, &h);
+
+	TransformData td = getComponent<Transform>()->getTransformData();
+
+	x = (float)w / 2 - td.w / 2;
+	y = (float)h / 2 - td.h / 2;
+
+	ge.getRenderHandler()->setRenderReference(this);
+	ge.getRenderHandler()->setOffset(x, y);
+
+	// Add Keybinds for player
+	KeybindHandler *kbh = ge.getKeybindHandler();
 
 	KeybindHandler::Keybind upKey;
 	upKey.key = SDLK_W;
@@ -99,6 +115,7 @@ void Player::unload()
 
 void Player::update(double deltaTime)
 {
+	Entity::update(deltaTime);
 	GameEngine &ge = GameEngine::get();
 	TransformData dt = getComponent<Transform>()->getTransformData();
 
@@ -113,6 +130,7 @@ void Player::update(double deltaTime)
 
 void Player::render()
 {
+	Entity::render();
 	GameEngine &ge = GameEngine::get();
 	TransformData dt = getComponent<Transform>()->getTransformData();
 	RenderHandler::RenderJob job;
