@@ -48,7 +48,8 @@ class RenderHandler
 		m_worldBounds.w = w;
 		m_worldBounds.h = h;
 	}
-
+	inline auto *getWorldBounds() { return &m_worldBounds; }
+	
    private:
 	struct RenderRefPos
 	{

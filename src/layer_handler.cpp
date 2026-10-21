@@ -1,8 +1,7 @@
 #include "layer_handler.hpp"
 
+#include <algorithm>
 #include <memory>
-
-#include "game_engine.hpp"
 
 // LayerHandler
 void LayerHandler::update(double deltaTime)

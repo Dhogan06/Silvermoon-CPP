@@ -28,11 +28,24 @@ struct
 	bool right;
 } keydowns;
 
+bool canMove(Direction direction, TransformData dt, double deltaTime)
+{
+	// int worldWidth, worldHeight;
+	auto *worldBounds = GameEngine::get().getRenderHandler()->getWorldBounds();
+	// (GameEngine::get().getWindow(), &worldWidth, &worldHeight);
+	if (direction == Up && dt.y - dt.speed * deltaTime < 0) return false;
+	if (direction == Down && dt.y + dt.h + dt.speed * deltaTime > worldBounds->h) return false;
+	if (direction == Left && dt.x - dt.speed * deltaTime < 0) return false;
+	if (direction == Right && dt.x + dt.w + dt.speed * deltaTime > worldBounds->w) return false;
+	return true;
+}
+
 void move(
 	Direction direction,
 	double deltaTime,
 	TransformData dt)
 {
+	if (!canMove(direction, dt, deltaTime)) return;
 	switch (direction)
 	{
 		case Up:
