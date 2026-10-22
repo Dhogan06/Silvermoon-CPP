@@ -1,7 +1,5 @@
 #pragma once
 
-// #include <SDL3/SDL_render.h>
-
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>

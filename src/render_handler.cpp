@@ -46,11 +46,11 @@ void RenderHandler::render()
 	} ref;
 	if (Entity **entity = std::get_if<Entity *>(&m_renderRef))
 	{
-		TransformData td = (*entity)->getComponent<Transform>()->getTransformData();
-		ref.x = td.x;
-		ref.y = td.y;
-		ref.w = td.w;
-		ref.h = td.h;
+		Rect *rect = (*entity)->getComponent<Transform>()->getRect();
+		ref.x = rect->x;
+		ref.y = rect->y;
+		ref.w = rect->w;
+		ref.h = rect->h;
 	}
 	else if (RenderRefPos *rrp = std::get_if<RenderRefPos>(&m_renderRef))
 	{
@@ -58,11 +58,11 @@ void RenderHandler::render()
 		ref.y = rrp->y;
 	}
 	// Clamp to bounds x & y
-	ref.x = std::max(ref.x, m_offset.x + m_worldBounds.x);
-	ref.y = std::max(ref.y, m_offset.y + m_worldBounds.y);
+	ref.x = std::max(ref.x, m_offset.x + ge.getWorldBounds()->x);
+	ref.y = std::max(ref.y, m_offset.y + ge.getWorldBounds()->y);
 	// Clamp to bounds w & h
-	ref.x = std::min(ref.x, m_worldBounds.w - m_offset.x - ref.w);
-	ref.y = std::min(ref.y, m_worldBounds.h - m_offset.y - ref.h);
+	ref.x = std::min(ref.x, ge.getWorldBounds()->w - m_offset.x - ref.w);
+	ref.y = std::min(ref.y, ge.getWorldBounds()->h - m_offset.y - ref.h);
 
 	for (const RenderJob &job : m_jobs)
 	{

@@ -1,5 +1,10 @@
 #include "entity_handler.hpp"
 
+#include <vector>
+#include <memory>
+
+#include "entity/entity.hpp"
+
 // EntityHandler
 void EntityHandler::load()
 {
@@ -23,6 +28,7 @@ void EntityHandler::render()
 
 void EntityHandler::add(std::unique_ptr<Entity> entity)
 {
+	entity->setID(m_entities.size());
 	entity->load();
 	m_entities.push_back(std::move(entity));
 }

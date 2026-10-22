@@ -1,33 +1,28 @@
 #pragma once
 
 #include "entity/component/component.hpp"
-
-struct TransformData
-{
-    
-	float &x;
-	float &y;
-	float &w;
-	float &h;
-    float &speed;
-};
+#include "util/rect.hpp"
+#include "util/vector2.hpp"
 
 class Transform : public Component
 {
    public:
 	Transform(Entity *entity)
-		: Component(entity) {}
+		: Component(entity)
+	{
+	}
 	void load() override {}
 	void unload() override {}
 	void update(double deltaTime) override {}
 	void render() override {}
 
-	inline TransformData getTransformData() { return TransformData{ m_x, m_y, m_w, m_h, m_speed}; }
+	inline Rect *getRect() { return &m_rect; }
+	inline void setRect(Rect rect) { m_rect = rect; }
+
+	inline Vector2 *getSpeed() { return &m_speed; }
+	inline void setSpeed(Vector2 speed) { m_speed = speed; }
 
    private:
-	float m_x = 0;
-	float m_y = 0;
-	float m_w = 32;
-	float m_h = 32;
-    float m_speed  = 100;
+	Rect m_rect{ 0, 0, 0, 0 };
+	Vector2 m_speed{ 0, 0 };
 };

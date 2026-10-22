@@ -8,6 +8,7 @@
 #include "entity/component/transform.hpp"
 #include "entity/entity.hpp"
 #include "game_engine.hpp"
+#include "util/vector2.hpp"
 
 enum Direction
 {
@@ -26,44 +27,46 @@ struct
 } keydowns;
 
 bool canMove(
+	double deltaTime,
 	Direction direction,
-	TransformData dt,
-	double deltaTime)
+	Rect *rect,
+	Vector2 *speed)
 {
-	auto *worldBounds = GameEngine::get().getRenderHandler()->getWorldBounds();
-	if (direction == Up && dt.y - dt.speed * deltaTime < 0) return false;
-	if (direction == Down && dt.y + dt.h + dt.speed * deltaTime > worldBounds->h) return false;
-	if (direction == Left && dt.x - dt.speed * deltaTime < 0) return false;
-	if (direction == Right && dt.x + dt.w + dt.speed * deltaTime > worldBounds->w) return false;
+	auto *worldBounds = GameEngine::get().getWorldBounds();
+	if (direction == Up && rect->y - speed->y * deltaTime < 0) return false;
+	if (direction == Down && rect->y + rect->h + speed->y * deltaTime > worldBounds->h) return false;
+	if (direction == Left && rect->x - speed->x * deltaTime < 0) return false;
+	if (direction == Right && rect->x + rect->w + speed->x * deltaTime > worldBounds->w) return false;
 	return true;
 }
 
 void move(
-	Direction direction,
 	double deltaTime,
-	TransformData dt)
+	Direction direction,
+	Rect *rect,
+	Vector2 *speed)
 {
-	if (!canMove(direction, dt, deltaTime)) return;
+	if (!canMove(deltaTime, direction, rect, speed)) return;
 	switch (direction)
 	{
 		case Up:
 		{
-			dt.y -= dt.speed * deltaTime;
+			rect->y -= speed->y * deltaTime;
 			break;
 		}
 		case Down:
 		{
-			dt.y += dt.speed * deltaTime;
+			rect->y += speed->y * deltaTime;
 			break;
 		}
 		case Left:
 		{
-			dt.x -= dt.speed * deltaTime;
+			rect->x -= speed->x * deltaTime;
 			break;
 		}
 		case Right:
 		{
-			dt.x += dt.speed * deltaTime;
+			rect->x += speed->x * deltaTime;
 			break;
 		}
 	}
@@ -74,15 +77,17 @@ void Player::load()
 	GameEngine &ge = GameEngine::get();
 
 	addComponent(std::make_unique<Transform>(this));
+	Transform *transform = getComponent<Transform>();
+	transform->setRect({0, 0, 32, 32});
+	transform->setSpeed({100, 100});
 
 	// Set player as rendering referance for scrolling world (Camera).
 	int x, y, w, h;
 	ge.getWindowSize(&w, &h);
+	Rect *rect = getComponent<Transform>()->getRect();
 
-	TransformData td = getComponent<Transform>()->getTransformData();
-
-	x = (float)w / 2 - td.w / 2;
-	y = (float)h / 2 - td.h / 2;
+	x = (float)w / 2 - rect->w / 2;
+	y = (float)h / 2 - rect->h / 2;
 
 	ge.getRenderHandler()->setRenderReference(this);
 	ge.getRenderHandler()->setOffset(x, y);
@@ -129,27 +134,29 @@ void Player::update(double deltaTime)
 {
 	Entity::update(deltaTime);
 	GameEngine &ge = GameEngine::get();
-	TransformData dt = getComponent<Transform>()->getTransformData();
+	Transform *transform = getComponent<Transform>();
+	Rect *rect = transform->getRect();
+	Vector2 *speed = transform->getSpeed();
 
 	int windowWidth, windowHeight;
 	ge.getWindowSize(&windowWidth, &windowHeight);
 
-	if (keydowns.up) move(Up, deltaTime, dt);
-	else if (keydowns.down) move(Down, deltaTime, dt);
-	else if (keydowns.left) move(Left, deltaTime, dt);
-	else if (keydowns.right) move(Right, deltaTime, dt);
+	if (keydowns.up) move(deltaTime, Up, rect, speed);
+	else if (keydowns.down) move(deltaTime, Down, rect, speed);
+	else if (keydowns.left) move(deltaTime, Left, rect, speed);
+	else if (keydowns.right) move(deltaTime, Right, rect, speed);
 }
 
 void Player::render()
 {
 	Entity::render();
 	GameEngine &ge = GameEngine::get();
-	TransformData dt = getComponent<Transform>()->getTransformData();
+	Rect *rect = getComponent<Transform>()->getRect();
 	RenderHandler::RenderJob job;
-	job.rect.x = dt.x;
-	job.rect.y = dt.y;
-	job.rect.w = dt.w;
-	job.rect.h = dt.h;
+	job.rect.x = rect->x;
+	job.rect.y = rect->y;
+	job.rect.w = rect->w;
+	job.rect.h = rect->h;
 	job.sprite = Color{ 255, 0, 0, 255 };
 	job.parentLayer = getParentLayer();
 	ge.getRenderHandler()->registerJob(job);

@@ -16,7 +16,7 @@ void TutorialLayer::load()
 
 	float w, h;
 	SDL_GetTextureSize(m_map.getMapTexture(), &w, &h);
-	ge.getRenderHandler()->setWorldBounds(0, 0, w, h);
+	ge.setWorldBounds(0, 0, w, h);
 
 	std::unique_ptr<Player> player = std::make_unique<Player>();
 	player->setParentLayer(this);

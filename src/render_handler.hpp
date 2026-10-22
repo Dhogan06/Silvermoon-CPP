@@ -39,18 +39,7 @@ class RenderHandler
 		m_offset.y = y;
 	}
 	// Set the bounds that the camera will stick too in the world.
-	inline void setWorldBounds(
-		float x,
-		float y,
-		float w,
-		float h)
-	{
-		m_worldBounds.x = x;
-		m_worldBounds.y = y;
-		m_worldBounds.w = w;
-		m_worldBounds.h = h;
-	}
-	inline auto *getWorldBounds() { return &m_worldBounds; }
+	
 	
    private:
 	struct RenderRefPos
@@ -64,12 +53,6 @@ class RenderHandler
 		float y = 0;
 	} m_offset;
 	struct
-	{
-		float x = 0;
-		float y = 0;
-		float w = 0;
-		float h = 0;
-	} m_worldBounds;
 	std::vector<RenderJob> m_jobs;
 	std::variant<RenderRefPos, Entity *> m_renderRef = RenderRefPos{0, 0};
 };

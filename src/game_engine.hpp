@@ -97,6 +97,19 @@ class GameEngine
 	inline bool const isStarted() { return m_isStarted; }
 	inline void setStarted(bool isStarted) { m_isStarted = isStarted; }
 
+	inline void setWorldBounds(
+		float x,
+		float y,
+		float w,
+		float h)
+	{
+		m_worldBounds.x = x;
+		m_worldBounds.y = y;
+		m_worldBounds.w = w;
+		m_worldBounds.h = h;
+	}
+	inline auto *getWorldBounds() { return &m_worldBounds; }
+
    private:
 	struct
 	{
@@ -104,6 +117,13 @@ class GameEngine
 		TTF_Font *pixelify24 = nullptr;
 		TTF_Font *pixelify48 = nullptr;
 	} m_fonts;
+	struct
+	{
+		float x = 0;
+		float y = 0;
+		float w = 0;
+		float h = 0;
+	} m_worldBounds;
 	SDL_Window *m_window = nullptr;
 	SDL_Renderer *m_renderer = nullptr;
 	TTF_TextEngine *m_textEngine = nullptr;

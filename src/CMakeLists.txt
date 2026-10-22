@@ -12,6 +12,7 @@ add_executable(Silvermoon
     render_handler.cpp
     layer_handler.cpp
     entity_handler.cpp
+    entity/entity.cpp
     entity/player.cpp
     layer/start_layer.cpp
     layer/tutorial_layer.cpp

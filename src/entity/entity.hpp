@@ -4,7 +4,8 @@
 #include <vector>
 
 #include "entity/component/component.hpp"
-#include "layer/layer.hpp"
+
+class Layer;
 
 class Entity
 {
@@ -14,22 +15,13 @@ class Entity
 	virtual void load() = 0;
 	virtual void unload() = 0;
 
-	virtual inline void update(double deltaTime)
-	{
-		for (std::unique_ptr<Component> &c : m_components) c->update(deltaTime);
-	}
-	virtual inline void render()
-	{
-		for (std::unique_ptr<Component> &c : m_components) c->render();
-	}
+	virtual void update(double deltaTime);
+	virtual void render();
 
-	inline void setParentLayer(Layer *layer) { m_parentLayer = layer; }
 	inline Layer *getParentLayer() { return m_parentLayer; }
+	inline void setParentLayer(Layer *layer) { m_parentLayer = layer; }
 
-	inline void addComponent(std::unique_ptr<Component> component)
-	{
-		m_components.push_back(std::move(component));
-	}
+	void addComponent(std::unique_ptr<Component> component);
 	template <typename T>
 	inline T *getComponent()
 	{
@@ -41,7 +33,11 @@ class Entity
 		return nullptr;
 	}
 
+	inline std::uint32_t getID() { return m_ID; }
+	inline void setID(std::uint32_t ID) { m_ID = ID; }
+
    private:
+	std::uint32_t m_ID;
 	Layer *m_parentLayer;
 	std::vector<std::unique_ptr<Component>> m_components;
 };
