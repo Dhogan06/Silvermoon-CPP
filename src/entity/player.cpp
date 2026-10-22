@@ -1,13 +1,10 @@
 #include "entity/player.hpp"
 
-#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_keycode.h>
 
 #include <memory>
 #include <utility>
 
-#include "SDL3/SDL_keycode.h"
-#include "SDL3/SDL_pixels.h"
-#include "SDL3/SDL_video.h"
 #include "entity/component/transform.hpp"
 #include "entity/entity.hpp"
 #include "game_engine.hpp"
@@ -28,11 +25,12 @@ struct
 	bool right;
 } keydowns;
 
-bool canMove(Direction direction, TransformData dt, double deltaTime)
+bool canMove(
+	Direction direction,
+	TransformData dt,
+	double deltaTime)
 {
-	// int worldWidth, worldHeight;
 	auto *worldBounds = GameEngine::get().getRenderHandler()->getWorldBounds();
-	// (GameEngine::get().getWindow(), &worldWidth, &worldHeight);
 	if (direction == Up && dt.y - dt.speed * deltaTime < 0) return false;
 	if (direction == Down && dt.y + dt.h + dt.speed * deltaTime > worldBounds->h) return false;
 	if (direction == Left && dt.x - dt.speed * deltaTime < 0) return false;
@@ -74,12 +72,12 @@ void move(
 void Player::load()
 {
 	GameEngine &ge = GameEngine::get();
-	
+
 	addComponent(std::make_unique<Transform>(this));
-	
+
 	// Set player as rendering referance for scrolling world (Camera).
 	int x, y, w, h;
-	SDL_GetWindowSize(GameEngine::get().getWindow(), &w, &h);
+	ge.getWindowSize(&w, &h);
 
 	TransformData td = getComponent<Transform>()->getTransformData();
 
@@ -120,6 +118,7 @@ void Player::load()
 void Player::unload()
 {
 	GameEngine &ge = GameEngine::get();
+	// NOTE: SDLK is okay for now, no reason to make a struct for keys.
 	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_W));
 	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_S));
 	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_A));
@@ -133,7 +132,7 @@ void Player::update(double deltaTime)
 	TransformData dt = getComponent<Transform>()->getTransformData();
 
 	int windowWidth, windowHeight;
-	SDL_GetWindowSize(ge.getWindow(), &windowWidth, &windowHeight);
+	ge.getWindowSize(&windowWidth, &windowHeight);
 
 	if (keydowns.up) move(Up, deltaTime, dt);
 	else if (keydowns.down) move(Down, deltaTime, dt);
@@ -147,11 +146,11 @@ void Player::render()
 	GameEngine &ge = GameEngine::get();
 	TransformData dt = getComponent<Transform>()->getTransformData();
 	RenderHandler::RenderJob job;
-	job.x = dt.x;
-	job.y = dt.y;
-	job.w = dt.w;
-	job.h = dt.h;
-	job.sprite = SDL_Color{255, 0, 0, 255};
+	job.rect.x = dt.x;
+	job.rect.y = dt.y;
+	job.rect.w = dt.w;
+	job.rect.h = dt.h;
+	job.sprite = Color{ 255, 0, 0, 255 };
 	job.parentLayer = getParentLayer();
 	ge.getRenderHandler()->registerJob(job);
 }

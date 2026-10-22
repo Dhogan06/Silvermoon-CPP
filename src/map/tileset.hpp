@@ -1,11 +1,12 @@
 #pragma once
 
-#include <SDL3/SDL_render.h>
-
 #include <nlohmann/detail/macro_scope.hpp>
 #include <nlohmann/json.hpp>
 #include <string>
 
+struct SDL_Texture;
+
+// TODO: Change namespace to something better.
 namespace tilesetdata
 {
 struct TilesetData

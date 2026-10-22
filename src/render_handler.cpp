@@ -1,9 +1,14 @@
 #include "render_handler.hpp"
+
+#include <SDL3/SDL_rect.h>
+#include <SDL3/SDL_render.h>
+
 #include <algorithm>
 
-#include "game_engine.hpp"
-#include "entity/entity.hpp"
 #include "entity/component/transform.hpp"
+#include "entity/entity.hpp"
+#include "game_engine.hpp"
+#include "util/rect.hpp"
 
 void RenderHandler::render()
 {
@@ -16,7 +21,7 @@ void RenderHandler::render()
 		m_jobs.begin(),
 		m_jobs.end(),
 		[](const RenderJob &a, const RenderJob &b)
-		{			
+		{
 			const int za = a.parentLayer->getZIndex() + a.zIndexOffset;
 			const int zb = b.parentLayer->getZIndex() + b.zIndexOffset;
 			if (za != zb) return za < zb;
@@ -25,10 +30,10 @@ void RenderHandler::render()
 				return std::less<const Layer *>{}(a.parentLayer, b.parentLayer);
 
 			const bool aY = a.parentLayer->isOrderByY() && a.orderByY;
-    		const bool bY = b.parentLayer->isOrderByY() && b.orderByY;
-			
+			const bool bY = b.parentLayer->isOrderByY() && b.orderByY;
+
 			if (aY != bY) return !aY;
-			if (aY) return a.y < b.y;
+			if (aY) return a.rect.y < b.rect.y;
 			return false;
 		});
 
@@ -64,17 +69,17 @@ void RenderHandler::render()
 		float x, y;
 		if (job.parentLayer->isRenderOnScreen())
 		{
-			x = job.x;
-			y = job.y;
+			x = job.rect.x;
+			y = job.rect.y;
 		}
 		else
 		{
-			x = job.x - ref.x + m_offset.x;
-			y = job.y - ref.y + m_offset.y;
+			x = job.rect.x - ref.x + m_offset.x;
+			y = job.rect.y - ref.y + m_offset.y;
 		}
 
-		SDL_FRect rect{ x, y, job.w, job.h };
-		if (const SDL_Color *color = std::get_if<SDL_Color>(&job.sprite))
+		SDL_FRect rect{ x, y, job.rect.w, job.rect.h };
+		if (const Color *color = std::get_if<Color>(&job.sprite))
 		{
 			SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
 			SDL_RenderFillRect(ge.getRenderer(), &rect);

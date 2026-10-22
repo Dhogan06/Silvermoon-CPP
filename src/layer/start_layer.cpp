@@ -1,9 +1,9 @@
 #include "layer/start_layer.hpp"
 
+#include <SDL3_ttf/SDL_ttf.h>
+
 #include <memory>
 
-#include "SDL3/SDL_keycode.h"
-#include "SDL3/SDL_video.h"
 #include "game_engine.hpp"
 #include "layer/tutorial_layer.hpp"
 
@@ -17,7 +17,8 @@ void StartLayer::load()
 		LayerHandler *lh = GameEngine::get().getLayerHandler();
 		lh->replace(std::make_unique<TutorialLayer>(), this);
 	};
-	ge.getKeybindHandler()->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(keybind)));
+	ge.getKeybindHandler()->addKeybind(
+		std::make_unique<KeybindHandler::Keybind>(std::move(keybind)));
 }
 
 void StartLayer::unload()
@@ -38,6 +39,7 @@ void StartLayer::render()
 		TTF_Text *text =
 			TTF_CreateText(ge.getTextEngine(), ge.getFonts()->pixelify48, "Silvermoon", 0);
 		TTF_GetTextSize(text, &w, &h);
+		// TODO: replace with our version.
 		SDL_Color color = { 255, 255, 255, 255 };
 		TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
 		x = windowW / 2 - w / 2;
@@ -52,6 +54,7 @@ void StartLayer::render()
 			"Created by: Dylan Hogan",
 			0);
 		TTF_GetTextSize(text, &w, &h);
+		// TODO: replace with our version.
 		SDL_Color color = { 255, 255, 255, 255 };
 		TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
 		x = windowW / 2 - w / 2;
@@ -66,6 +69,7 @@ void StartLayer::render()
 			"Press Space to Start!",
 			0);
 		TTF_GetTextSize(text, &w, &h);
+		// TODO: replace with our version.
 		SDL_Color color = { 255, 255, 255, 255 };
 		TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
 		x = windowW / 2 - w / 2;

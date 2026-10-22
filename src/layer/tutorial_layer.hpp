@@ -1,7 +1,5 @@
 #pragma once
 
-#include <SDL3/SDL_render.h>
-
 #include <string>
 
 #include "layer/layer.hpp"

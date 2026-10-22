@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SDL3/SDL_render.h>
+// #include <SDL3/SDL_render.h>
 
 #include <memory>
 #include <nlohmann/json.hpp>
@@ -9,6 +9,9 @@
 
 #include "map/tileset.hpp"
 
+struct SDL_Texture;
+
+// TODO: come up with a better name.
 namespace mapdata
 {
 struct MapObject

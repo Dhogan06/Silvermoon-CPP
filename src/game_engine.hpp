@@ -1,8 +1,5 @@
 #pragma once
 
-#include <SDL3/SDL_pixels.h>
-#include <SDL3/SDL_render.h>
-#include <SDL3_ttf/SDL_ttf.h>
 #include <memory.h>
 
 #include <algorithm>
@@ -14,6 +11,11 @@
 #include "entity_handler.hpp"
 #include "layer_handler.hpp"
 #include "render_handler.hpp"
+
+struct SDL_Window;
+struct SDL_Renderer;
+struct TTF_TextEngine;
+struct TTF_Font;
 
 class KeybindHandler
 {
@@ -76,6 +78,8 @@ class GameEngine
 	std::int8_t init();
 	void loop();
 	void cleanup();
+
+	void getWindowSize(int *w, int *h);
 
 	inline auto const getFonts() { return &m_fonts; }
 

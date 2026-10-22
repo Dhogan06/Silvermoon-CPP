@@ -4,12 +4,14 @@
 #include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include <chrono>
 #include <cstddef>
 #include <ctime>
 #include <iostream>
 
+#include "SDL3/SDL_video.h"
 #include "metadata.hpp"
 #include "layer/start_layer.hpp"
 
@@ -149,6 +151,11 @@ void GameEngine::cleanup()
 	SDL_DestroyWindow(getWindow());
 	TTF_Quit();
 	SDL_Quit();
+}
+
+void GameEngine::getWindowSize(int *w, int *h)
+{
+	SDL_GetWindowSize(getWindow(), w, h);
 }
 
 void proccessEvents()

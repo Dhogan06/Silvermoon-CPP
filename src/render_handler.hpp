@@ -2,18 +2,20 @@
 
 #include <variant>
 
-#include <SDL3/SDL_render.h>
-
 #include "layer/layer.hpp"
 #include "entity/entity.hpp"
+#include "util/color.hpp"
+#include "util/rect.hpp"
+
+struct SDL_Texture;
 
 class RenderHandler
 {
    public:
 	struct RenderJob
 	{
-		float x = 0, y = 0, w = 0, h = 0;
-		std::variant<SDL_Color, SDL_Texture *> sprite;
+		Rect rect;
+		std::variant<Color, SDL_Texture *> sprite;
 		Layer *parentLayer = nullptr;
 		std::uint8_t zIndexOffset = 0;
 		bool orderByY = true;
