@@ -9,8 +9,7 @@
 
 struct SDL_Texture;
 
-// TODO: come up with a better name.
-namespace mapdata
+namespace tsmd
 {
 struct MapObject
 {
@@ -18,10 +17,10 @@ struct MapObject
 	std::string name;
 	std::string type;
 	bool point = false;
-	bool visible = true;
 	float x = 0, y = 0;
 	float width = 0, height = 0;
 	float rotation = 0;
+	nlohmann::json properties = nlohmann::json::object();
 };
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 	MapObject,
@@ -29,12 +28,12 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 	name,
 	type,
 	point,
-	visible,
 	x,
 	y,
 	width,
 	height,
-	rotation)
+	rotation,
+	properties)
 
 struct Layer
 {
@@ -42,15 +41,13 @@ struct Layer
 	std::string name;
 	std::string type;  // "tilelayer" or "objectgroup"
 	bool visible = true;
-	float opacity = 1.0f;
-	int x = 0, y = 0;
+	nlohmann::json properties = nlohmann::json::object();
 
 	// tilelayer only
 	int width = 0, height = 0;
 	std::vector<std::uint32_t> data;
 
 	// objectgroup only
-	std::string draworder;
 	std::vector<MapObject> objects;
 };
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
@@ -59,13 +56,10 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 	name,
 	type,
 	visible,
-	opacity,
-	x,
-	y,
+	properties,
 	width,
 	height,
 	data,
-	draworder,
 	objects)
 
 struct TilesetRef
@@ -82,9 +76,7 @@ struct TiledMap
 {
 	int width = 0, height = 0;
 	int tilewidth = 0, tileheight = 0;
-	bool infinite = false;
-	std::string orientation;
-	std::string renderorder;
+	nlohmann::json properties = nlohmann::json::object();
 	std::vector<Layer> layers;
 	std::vector<TilesetRef> tilesets;
 };
@@ -94,12 +86,10 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 	height,
 	tilewidth,
 	tileheight,
-	infinite,
-	orientation,
-	renderorder,
+	properties,
 	layers,
 	tilesets)
-}  // namespace mapdata
+}  // namespace tsmd = tile set map data
 
 class Map
 {
@@ -112,8 +102,7 @@ class Map
 
    private:
 	std::string m_path;
-	mapdata::TiledMap m_mapData;
-	std::unique_ptr<Tileset> m_tilesets;
+	tsmd::TiledMap m_mapData;
+	std::vector<std::unique_ptr<Tileset>> m_tilesets;
 	SDL_Texture *m_mapTexture;
-	void m_createMap();
 };

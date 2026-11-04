@@ -2,6 +2,10 @@
 
 #include "entity/entity.hpp"
 
+/**
+ * @brief The entity that the player controls
+ * 
+ */
 class Player : public Entity
 {
    public:

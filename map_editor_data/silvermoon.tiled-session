@@ -1,0 +1,108 @@
+{
+    "activeFile": "tilesets/Dirt.tsx",
+    "expandedProjectPaths": [
+        "worlds",
+        "maps",
+        ".",
+        "templates",
+        "tilesets"
+    ],
+    "fileStates": {
+        "Dirt.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "Grass.tsx": {
+            "scaleInDock": 1.5,
+            "scaleInEditor": 3
+        },
+        "Grasslands-Water-V2.tsx": {
+            "scaleInDock": 1
+        },
+        "maps/Dirt.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1
+        },
+        "maps/Grass.tsx": {
+            "dynamicWrapping": true,
+            "scaleInDock": 1
+        },
+        "maps/Grasslands-Water-V2.tsx": {
+            "scaleInDock": 1
+        },
+        "maps/tutorial_0.tmx": {
+            "expandedObjectLayers": [
+                3
+            ],
+            "scale": 1.5,
+            "selectedLayer": 2,
+            "viewCenter": {
+                "x": 316.66666666666663,
+                "y": 836
+            }
+        },
+        "maps/tutorial_1.tmx": {
+            "scale": 0.43165624999999996,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 799.247086078332,
+                "y": 557.1563020343156
+            }
+        },
+        "tilesets/Dirt.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "tilesets/Grass.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1.5
+        },
+        "tutorial_0.tmx": {
+            "scale": 0.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 532,
+                "y": 502
+            }
+        },
+        "tutorial_1.tmx": {
+            "scale": 2,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": -247.5,
+                "y": 476
+            }
+        }
+    },
+    "last.exportedFilePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/tilesets",
+    "last.imagePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/images/tilesets",
+    "last.objectTemplatePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/templates",
+    "last.worldFilePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/worlds",
+    "loadedWorlds": [
+        "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/Tutorial.world",
+        "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/worlds/Tutorial.world"
+    ],
+    "map.height": 50,
+    "map.lastUsedExportFilter": "Silvermoon map (*.json)",
+    "map.lastUsedFormat": "tmx",
+    "map.width": 50,
+    "openFiles": [
+        "maps/tutorial_0.tmx",
+        "tilesets/Grass.tsx",
+        "tilesets/Dirt.tsx"
+    ],
+    "project": "silvermoon.tiled-project",
+    "property.type": "object",
+    "recentFiles": [
+        "maps/tutorial_0.tmx",
+        "tilesets/Grass.tsx",
+        "tilesets/Dirt.tsx",
+        "maps/tutorial_1.tmx",
+        "tutorial_0.tmx",
+        "tutorial_1.tmx",
+        "Grass.tsx",
+        "Dirt.tsx"
+    ],
+    "tileset.lastUsedExportFilter": "Silvermoon tileset (*.json)",
+    "tileset.lastUsedFormat": "tsx"
+}

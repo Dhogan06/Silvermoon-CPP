@@ -6,58 +6,54 @@
 
 struct SDL_Texture;
 
-// TODO: Change namespace to something better.
-namespace tilesetdata
+namespace tsmd
 {
 struct TilesetData
 {
-	int columns;
-	std::string image;
-	int imageHeight;
-	int imageWidth;
-	int margin;
 	std::string name;
-	int spaceing;
-	int tilecount;
-	std::string tiledversion;
-	int tileheight;
+	std::string image;
+	int imageWidth;
+	int imageHeight;
 	int tilewidth;
-	std::string type;
-	std::string version;
+	int tileheight;
+	int columns;
+	int tilecount;
+	int margin;
+	int spacing;
 };
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 	TilesetData,
-	columns,
-	image,
-	imageHeight,
-	imageWidth,
-	margin,
 	name,
-	spaceing,
-	tilecount,
-	tiledversion,
-	tileheight,
+	image,
+	imageWidth,
+	imageHeight,
 	tilewidth,
-	type,
-	version)
-}  // namespace tilesetdata
+	tileheight,
+	columns,
+	tilecount,
+	margin,
+	spacing)
+}  // namespace tsmd
 
 class Tileset
 {
    public:
-	Tileset(std::string path)
-		: m_path(path)
-	{
-	}
+	Tileset(
+		std::string path,
+		int firstgid);
 	~Tileset() = default;
+
 	void load();
 	void unload();
+
 	inline SDL_Texture *const getTileset() { return m_tileset; }
-	inline tilesetdata::TilesetData *const getTilesetData() { return &m_tilesetData; }
+	inline tsmd::TilesetData *const getTilesetData() { return &m_tilesetData; }
+	inline int const getFirstGID() { return m_firstgid; }
 
    private:
+	int m_firstgid;
 	std::string m_path;
 	SDL_Texture *m_tileset;
-	tilesetdata::TilesetData m_tilesetData;
+	tsmd::TilesetData m_tilesetData;
 };

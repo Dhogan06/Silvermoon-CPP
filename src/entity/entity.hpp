@@ -6,7 +6,10 @@
 #include "entity/component/component.hpp"
 
 class Layer;
-
+/**
+ * @brief The entity class, it makes up most objects.
+ * 
+ */
 class Entity
 {
    public:

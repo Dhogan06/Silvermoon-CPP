@@ -4,6 +4,10 @@
 #include "util/rect.hpp"
 #include "util/vector2.hpp"
 
+/**
+ * @brief A component for an entity that contains the position and size.
+ * 
+ */
 class Transform : public Component
 {
    public:

@@ -21,5 +21,5 @@ class TutorialLayer : public Layer
 	void render() override;
 
    private:
-	Map m_map = Map("assets/maps/tutorial.json");
+	Map m_map = Map("assets/maps/tutorial_0.json");
 };

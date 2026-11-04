@@ -1,6 +1,10 @@
 #pragma once
 
 class Entity;
+/**
+ * @brief A abstract class used for adding data and functions to an entity.
+ * 
+ */
 class Component
 {
    public:

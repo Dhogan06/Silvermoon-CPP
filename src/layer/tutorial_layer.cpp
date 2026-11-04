@@ -4,6 +4,7 @@
 
 #include <memory>
 
+#include "entity/test_object.hpp"
 #include "entity/player.hpp"
 #include "game_engine.hpp"
 #include "layer/hud_layer.hpp"
@@ -21,6 +22,10 @@ void TutorialLayer::load()
 	std::unique_ptr<Player> player = std::make_unique<Player>();
 	player->setParentLayer(this);
 	ge.getEntityHandler()->add(std::move(player));
+	
+	std::unique_ptr<TestObject> testObj = std::make_unique<TestObject>();
+	testObj->setParentLayer(this);
+	ge.getEntityHandler()->add(std::move(testObj));
 
 	ge.getLayerHandler()->add(std::make_unique<HUDLayer>());
 }

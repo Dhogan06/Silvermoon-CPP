@@ -4,7 +4,6 @@
  * @brief A struct with data for a rect used for bounds, entity transform, etc.
  *
  */
-#include "SDL3/SDL_rect.h"
 struct Rect
 {
 	float x;
@@ -23,6 +22,14 @@ struct Rect
 		, w(w)
 		, h(h)
 	{
+	}
+
+	inline bool intersects(const Rect *rect)
+	{
+		if (((x > rect->x && x < rect->x + rect->w) || (x < rect->x && x + w > rect->x)) &&
+			((y > rect->y && y < rect->y + rect->h) || (y < rect->y && y + h > rect->y)))
+			return true;
+		return false;
 	}
 
 	Rect operator+(const Rect &rect)

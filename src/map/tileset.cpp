@@ -13,10 +13,15 @@
 
 using json = nlohmann::json;
 
-void Tileset::load()
+Tileset::Tileset(std::string path, int firstgid)
+	: m_path(path), m_firstgid(firstgid)
 {
 	std::ifstream ifstream(m_path);
-	m_tilesetData = json::parse(ifstream).get<tilesetdata::TilesetData>();
+	m_tilesetData = json::parse(ifstream).get<tsmd::TilesetData>();
+}
+
+void Tileset::load()
+{
 	SDL_IOStream *iostream = SDL_IOFromFile(m_tilesetData.image.c_str(), "r");
 	if (!iostream)
 	{
