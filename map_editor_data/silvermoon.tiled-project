@@ -16,13 +16,13 @@
             "id": 7,
             "members": [
                 {
-                    "name": "Layer Type",
-                    "propertyType": "LayerType",
+                    "name": "layer_type",
+                    "propertyType": "layer_type",
                     "type": "string",
                     "value": "static"
                 }
             ],
-            "name": "Layer",
+            "name": "layer",
             "type": "class",
             "useAs": [
                 "property",
@@ -32,7 +32,7 @@
         },
         {
             "id": 6,
-            "name": "LayerType",
+            "name": "layer_type",
             "storageType": "string",
             "type": "enum",
             "values": [
@@ -45,19 +45,71 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 8,
+            "id": 9,
             "members": [
                 {
-                    "name": "Player Spawn",
+                    "name": "location",
+                    "type": "string",
+                    "value": ""
+                },
+                {
+                    "name": "spawn",
                     "type": "object",
                     "value": 0
                 }
             ],
-            "name": "Map",
+            "name": "link",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object",
+                "project"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 13,
+            "members": [
+            ],
+            "name": "link_spawn",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object",
+                "project"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 8,
+            "members": [
+                {
+                    "name": "player_spawn",
+                    "type": "object",
+                    "value": 0
+                }
+            ],
+            "name": "map",
             "type": "class",
             "useAs": [
                 "property",
                 "map",
+                "project"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 12,
+            "members": [
+            ],
+            "name": "spawn",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object",
                 "project"
             ]
         }

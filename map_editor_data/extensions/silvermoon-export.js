@@ -5,8 +5,8 @@
 // JSON are built from these, relative to the executable's working directory.
 // ---------------------------------------------------------------------------
 const PATHS = {
-  tilesets: "assets/images/tilesets", // where the exported tileset .json files live
-  images: "assets/tilesets",          // where the tileset .png files live (adjust if different)
+  tilesets: "assets/tilesets", // where the exported tileset .json files live
+  images: "assets/images/tilesets",          // where the tileset .png files live (adjust if different)
 };
 
 // What an "object reference" property is written as: "id" or "name".

@@ -13,7 +13,7 @@ class Layer;
 class Entity
 {
    public:
-	Entity() = default;
+	Entity(std::string name) : m_name(name) {};
 	virtual ~Entity() = default;
 	virtual void load() = 0;
 	virtual void unload() = 0;
@@ -38,9 +38,11 @@ class Entity
 
 	inline std::uint32_t getID() { return m_ID; }
 	inline void setID(std::uint32_t ID) { m_ID = ID; }
+	inline std::string getName() { return m_name; }
 
    private:
-	std::uint32_t m_ID;
-	Layer *m_parentLayer;
+	std::uint32_t m_ID = 0;
+	std::string m_name = NULL;
+	Layer *m_parentLayer = nullptr;
 	std::vector<std::unique_ptr<Component>> m_components;
 };

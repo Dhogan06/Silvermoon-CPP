@@ -14,9 +14,9 @@ add_executable(Silvermoon
     entity_handler.cpp
     entity/entity.cpp
     entity/player.cpp
-    entity/test_object.cpp
     layer/start_layer.cpp
-    layer/tutorial_layer.cpp
+    layer/tutorial_0.cpp
+    layer/tutorial_1.cpp
     layer/hud_layer.cpp
     map/map.cpp
     map/tileset.cpp
@@ -36,6 +36,7 @@ if(SILVERMOON_STATIC)
             SDL3::SDL3-static 
             SDL3_ttf::SDL3_ttf-static
             SDL3_image::SDL3_image-static
+            SDL3_mixer::SDL3_mixer-static
             nlohmann_json::nlohmann_json
     )
 else()
@@ -44,6 +45,7 @@ else()
             SDL3::SDL3 
             SDL3_ttf::SDL3_ttf-shared
             SDL3_image::SDL3_image-shared
+            SDL3_mixer::SDL3_mixer-shared
             nlohmann_json::nlohmann_json
     )
 endif()

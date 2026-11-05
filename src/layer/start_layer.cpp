@@ -5,7 +5,7 @@
 #include <memory>
 
 #include "game_engine.hpp"
-#include "layer/tutorial_layer.hpp"
+#include "layer/tutorial_0.hpp"
 
 void StartLayer::load()
 {
@@ -15,7 +15,7 @@ void StartLayer::load()
 	keybind.onKeyUp = [this]()
 	{
 		LayerHandler *lh = GameEngine::get().getLayerHandler();
-		lh->replace(std::make_unique<TutorialLayer>(), this);
+		lh->replace(std::make_unique<Tutorial_0>(), this);
 	};
 	ge.getKeybindHandler()->addKeybind(
 		std::make_unique<KeybindHandler::Keybind>(std::move(keybind)));

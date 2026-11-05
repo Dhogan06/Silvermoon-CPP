@@ -5,6 +5,7 @@
 #include <nlohmann/json_fwd.hpp>
 #include <string>
 
+#include "layer/layer.hpp"
 #include "map/tileset.hpp"
 
 struct SDL_Texture;
@@ -98,11 +99,15 @@ class Map
 	~Map() = default;
 	void load();
 	void unload();
+	void render(Layer *parentLayer);
 	inline SDL_Texture *const getMapTexture() { return m_mapTexture; }
+	inline tsmd::TiledMap *const getMapData() { return &m_mapData; }
+	inline tsmd::Layer *const getObjectLayer() { return &m_objectLayer; }
 
    private:
 	std::string m_path;
 	tsmd::TiledMap m_mapData;
 	std::vector<std::unique_ptr<Tileset>> m_tilesets;
+	tsmd::Layer m_objectLayer;
 	SDL_Texture *m_mapTexture;
 };

@@ -6,6 +6,7 @@
 #include "entity/entity.hpp"
 #include "util/color.hpp"
 #include "util/rect.hpp"
+#include "util/texture.hpp"
 
 struct SDL_Texture;
 

@@ -1,5 +1,6 @@
 #include "entity_handler.hpp"
 
+#include <algorithm>
 #include <vector>
 #include <memory>
 
@@ -42,3 +43,11 @@ void EntityHandler::remove(Entity *entity)
 }
 
 Entity *EntityHandler::get(uint32_t index) { return m_entities.at(index).get(); }
+Entity *EntityHandler::get(std::string name) 
+{
+	auto it = std::find_if(m_entities.begin(), m_entities.end(), [name](const std::unique_ptr<Entity>& entity)
+	{
+		return entity->getName() == name;
+	});
+	return it->get();
+}

@@ -1,25 +1,24 @@
-#pragma once
 
-#include <string>
+#pragma once
 
 #include "layer/layer.hpp"
 #include "map/map.hpp"
 
-class TutorialLayer : public Layer
+class Tutorial_1 : public Layer
 {
    public:
-	TutorialLayer()
+	Tutorial_1()
 		: Layer(
-			  "TutorialLayer",
+			  "tutorial_1",
 			  5)
 	{
 	}
-	~TutorialLayer() = default;
+	~Tutorial_1() = default;
 	void load() override;
 	void unload() override;
 	void update(double deltaTime) override;
 	void render() override;
 
    private:
-	Map m_map = Map("assets/maps/tutorial_0.json");
+	Map m_map = Map("assets/maps/tutorial_1.json");
 };

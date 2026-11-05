@@ -9,7 +9,7 @@
 class Player : public Entity
 {
    public:
-	Player() {}
+	Player() : Entity("player") {}
 	~Player() = default;
 	void load() override;
 	void unload() override;

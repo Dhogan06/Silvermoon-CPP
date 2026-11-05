@@ -17,9 +17,11 @@
 
 #include "SDL3/SDL_error.h"
 #include "game_engine.hpp"
+#include "layer/layer.hpp"
 #include "map/tileset.hpp"
 
 using json = nlohmann::json;
+tsmd::Layer objectLayer;
 
 Map::Map(std::string path)
 	: m_path(path)
@@ -112,11 +114,9 @@ SDL_Texture *proccessDynamicLayer(tsmd::Layer *layer, std::vector<std::unique_pt
 	SDL_Texture *texture;
 }
 
-SDL_Texture *processObjectLayer(tsmd::Layer *layer, std::vector<std::unique_ptr<Tileset>> *tilesets)
+void processObjectLayer(tsmd::Layer layer)
 {
-	return nullptr;
-	GameEngine &ge = GameEngine::get();
-	SDL_Texture *texture;
+	objectLayer = layer;
 }
 
 SDL_Texture *createMap(
@@ -131,7 +131,7 @@ SDL_Texture *createMap(
 		std::string layerType = layer.properties.value("Layer Type", "static");
 		if (layerType == "static") textures.push_back(processStaticLayer(&layer, tilesets));
 		else if (layerType == "dynamic") textures.push_back(proccessDynamicLayer(&layer, tilesets));
-		else if (layerType == "object") textures.push_back(processObjectLayer(&layer, tilesets));
+		else if (layerType == "object") processObjectLayer(layer);
 	}
 
 	float w, h;
@@ -155,6 +155,7 @@ void Map::load()
 		tileset->load();
 	}
 	m_mapTexture = createMap(&m_mapData, &m_tilesets);
+	m_objectLayer = objectLayer;
 }
 
 void Map::unload()
@@ -164,4 +165,20 @@ void Map::unload()
 	{
 		tileset->unload();
 	}
+}
+
+void Map::render(Layer *parentLayer)
+{
+	GameEngine &ge = GameEngine::get();
+	float w, h;
+	SDL_GetTextureSize(getMapTexture(), &w, &h);
+	RenderHandler::RenderJob job;
+	job.rect.x = 0;
+	job.rect.y = 0;
+	job.rect.w = (float)w;
+	job.rect.h = (float)h;
+	job.sprite = getMapTexture();
+	job.parentLayer = parentLayer;
+	job.orderByY = false;
+	ge.getRenderHandler()->registerJob(job);
 }

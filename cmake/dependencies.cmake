@@ -33,6 +33,16 @@ FetchContent_Declare(
     OVERRIDE_FIND_PACKAGE
     SOURCE_DIR     "${SOURCE_VENDORED_DIR}/SDL_ttf"
 )
+
+set(SDLMIXER_VENDORED ON CACHE BOOL "" FORCE)   # verify the option names in SDL_mixer's CMakeLists
+
+FetchContent_Declare(
+    SDL3_mixer
+    GIT_REPOSITORY "https://github.com/libsdl-org/SDL_mixer.git"
+    GIT_TAG        "${SDL_MIXER_VERSION}"
+    OVERRIDE_FIND_PACKAGE
+    SOURCE_DIR     "${SOURCE_VENDORED_DIR}/SDL_mixer"
+)
     
 FetchContent_Declare(
     SDL3_image
@@ -55,4 +65,4 @@ FetchContent_Declare(
 
 
 
-FetchContent_MakeAvailable(SDL3 SDL3_ttf SDL3_image nlohmann_json)
+FetchContent_MakeAvailable(SDL3 SDL3_ttf SDL3_image SDL3_mixer nlohmann_json)
