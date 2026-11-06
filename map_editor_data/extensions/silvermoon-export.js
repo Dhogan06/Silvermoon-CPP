@@ -139,6 +139,26 @@ function props(asset) {
   return out;
 }
 
+// Collision shapes from Tiled's tile collision editor, relative to the tile's top-left.
+// Only rectangles for now; anything else is skipped with a warning.
+function collisionShapes(tile) {
+  const group = tile.objectGroup;
+  if (!group) return [];
+  const out = [];
+  for (const o of group.objects) {
+    if (o.shape !== MapObject.Rectangle) {
+      tiled.warn("Tile " + tile.id + ": only rectangle collisions are exported, skipping a shape.");
+      continue;
+    }
+    if (o.rotation !== 0) {
+      tiled.warn("Tile " + tile.id + ": rotated rectangles are not supported, skipping.");
+      continue;
+    }
+    out.push({ x: o.x, y: o.y, width: o.width, height: o.height });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Tileset export
 // ---------------------------------------------------------------------------
@@ -164,11 +184,18 @@ tiled.registerTilesetFormat("silvermoon-tileset", {
       const tilesetProps = props(tileset);
       if (tilesetProps) entries.push(I1 + kv("properties", tilesetProps));
 
-      // per-tile properties (only tiles that have some)
+      // per-tile data (only tiles that have properties or collision shapes)
       const tiles = [];
       for (const tile of tileset.tiles) {
+        const entry = { id: tile.id };
+      
         const p = props(tile);
-        if (p) tiles.push({ id: tile.id, properties: p });
+        if (p) entry.properties = p;
+      
+        const c = collisionShapes(tile);
+        if (c.length > 0) entry.collision = c;
+      
+        if (p || c.length > 0) tiles.push(entry);
       }
       if (tiles.length > 0) entries.push(I1 + kv("tiles", tiles));
 

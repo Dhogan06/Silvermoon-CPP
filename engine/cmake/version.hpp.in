@@ -1,0 +1,11 @@
+#pragma once
+
+// Generated from cmake/version.hpp.in by CMake. Do not edit.
+#define DAUIGI_VERSION_MAJOR  @DauigiEngine_VERSION_MAJOR@
+#define DAUIGI_VERSION_MINOR  @DauigiEngine_VERSION_MINOR@
+#define DAUIGI_VERSION_PATCH  @DauigiEngine_VERSION_PATCH@
+#define DAUIGI_VERSION_STRING "@DauigiEngine_VERSION@@DAUIGI_VERSION_SUFFIX@"
+
+// One comparable number, e.g. 0.2.5 -> 205, for compile-time version checks.
+#define DAUIGI_VERSION_NUMBER \
+	((DAUIGI_VERSION_MAJOR * 10000) + (DAUIGI_VERSION_MINOR * 100) + DAUIGI_VERSION_PATCH)

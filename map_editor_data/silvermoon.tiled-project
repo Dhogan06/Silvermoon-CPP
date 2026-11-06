@@ -51,11 +51,6 @@
                     "name": "location",
                     "type": "string",
                     "value": ""
-                },
-                {
-                    "name": "spawn",
-                    "type": "object",
-                    "value": 0
                 }
             ],
             "name": "link",
