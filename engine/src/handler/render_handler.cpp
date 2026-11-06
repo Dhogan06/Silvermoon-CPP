@@ -9,6 +9,7 @@
 #include "entity/entity.hpp"
 #include "game_engine.hpp"
 #include "util/rect.hpp"
+#include "util/texture.hpp"
 
 void RenderHandler::render()
 {
@@ -84,9 +85,13 @@ void RenderHandler::render()
 			SDL_SetRenderDrawColor(ge.getRenderer(), color->r, color->g, color->b, color->a);
 			SDL_RenderFillRect(ge.getRenderer(), &rect);
 		}
-		else if (SDL_Texture *const *texture = std::get_if<SDL_Texture *>(&job.sprite))
+		else if (const TextureID *texture = std::get_if<TextureID>(&job.sprite))
 		{
-			SDL_RenderTexture(ge.getRenderer(), *texture, nullptr, &rect);
+			SDL_RenderTexture(
+				ge.getRenderer(),
+				ge.getAssetHandler()->getAsset(*texture)->get(),
+				nullptr,
+				&rect);
 		}
 	}
 	m_jobs.clear();

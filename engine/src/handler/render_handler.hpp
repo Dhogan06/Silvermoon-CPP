@@ -4,11 +4,10 @@
 #include <variant>
 #include <vector>
 
-// #include "layer/layer.hpp"
-// #include "entity/entity.hpp"
 #include "util/color.hpp"
 #include "util/rect.hpp"
-#include "util/texture.hpp"
+
+using TextureID = uint32_t;
 
 struct SDL_Texture;
 class Entity;
@@ -20,7 +19,7 @@ class RenderHandler
 	struct RenderJob
 	{
 		Rect rect;
-		std::variant<Color, SDL_Texture *> sprite;
+		std::variant<Color, TextureID> sprite;
 		Layer *parentLayer = nullptr;
 		uint8_t zIndexOffset = 0;
 		bool orderByY = true;

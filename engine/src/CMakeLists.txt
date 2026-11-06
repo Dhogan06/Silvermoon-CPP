@@ -5,7 +5,7 @@ target_sources(DauigiEngine
         game_engine.cpp
         # Handlers
         handler/render_handler.cpp
-        # handler/asset_handler.cpp
+        handler/asset_handler.cpp
         handler/layer_handler.cpp
         handler/entity_handler.cpp
         # Entity
@@ -13,4 +13,6 @@ target_sources(DauigiEngine
         # Map
         map/map.cpp
         map/tileset.cpp
+        # util
+        util/texture.cpp
 )

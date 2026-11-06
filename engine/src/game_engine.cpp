@@ -12,8 +12,6 @@
 #include <ctime>
 #include <iostream>
 
-#include "dauigi/version.hpp"
-
 // GameEngine
 void GameEngine::update(double deltaTime)
 {

@@ -8,6 +8,7 @@
 #include <memory>
 #include <vector>
 
+#include "handler/asset_handler.hpp"
 #include "handler/entity_handler.hpp"
 #include "handler/layer_handler.hpp"
 #include "handler/render_handler.hpp"
@@ -89,15 +90,14 @@ class GameEngine
 	inline SDL_Renderer *getRenderer() { return m_renderer; }
 	inline TTF_TextEngine *getTextEngine() { return m_textEngine; }
 
-	inline LayerHandler *getLayerHandler() { return &m_layerHandler; }
 	inline RenderHandler *getRenderHandler() { return &m_renderHandler; }
 	inline KeybindHandler *getKeybindHandler() { return &m_keybindHandler; }
+	inline AssetHandler *getAssetHandler() { return &m_assetHandler; }
+	inline LayerHandler *getLayerHandler() { return &m_layerHandler; }
 	inline EntityHandler *getEntityHandler() { return &m_entityHandler; }
 
 	inline bool const isRunning() { return m_isRunning; }
 	inline void setRunning(bool isRunning) { m_isRunning = isRunning; }
-	inline bool const isStarted() { return m_isStarted; }
-	inline void setStarted(bool isStarted) { m_isStarted = isStarted; }
 
 	inline void setWorldBounds(
 		float x,
@@ -126,14 +126,16 @@ class GameEngine
 		float w = 0;
 		float h = 0;
 	} m_worldBounds;
+	// Graphic Context
 	SDL_Window *m_window = nullptr;
 	SDL_Renderer *m_renderer = nullptr;
 	TTF_TextEngine *m_textEngine = nullptr;
+	// Handlers
 	RenderHandler m_renderHandler = RenderHandler();
 	KeybindHandler m_keybindHandler = KeybindHandler();
+	AssetHandler m_assetHandler = AssetHandler();
 	LayerHandler m_layerHandler = LayerHandler();
 	EntityHandler m_entityHandler = EntityHandler();
-	bool m_isStarted = false;
 	bool m_isRunning = false;
 	GameEngine() = default;
 };

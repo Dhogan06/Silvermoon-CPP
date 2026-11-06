@@ -65,13 +65,13 @@ class Tileset
 	void load();
 	void unload();
 
-	inline SDL_Texture *const getTileset() { return m_tileset; }
-	inline mapdata::TilesetData *const getTilesetData() { return &m_tilesetData; }
 	inline int const getFirstGID() { return m_firstgid; }
+	inline mapdata::TilesetData *const getTilesetData() { return &m_tilesetData; }
+	inline uint32_t const getTilesetID() { return m_tilesetID; }
 
    private:
-	int m_firstgid;
-	std::string m_path;
-	SDL_Texture *m_tileset = nullptr;
+	int m_firstgid = 0;
+	std::string m_path = NULL;
+	uint32_t m_tilesetID = 0;
 	mapdata::TilesetData m_tilesetData;
 };

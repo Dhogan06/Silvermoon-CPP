@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "map/tileset.hpp"
-#include "util/rect.hpp"
 
-struct SDL_Texture;
+using TextureID = uint32_t;
+
 struct Layer;
 
 namespace mapdata
@@ -70,7 +70,10 @@ struct TilesetRefData
 	int firstgid = 1;
 	std::string source;
 };
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TilesetRefData, firstgid, source)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
+	TilesetRefData,
+	firstgid,
+	source)
 
 struct MapData
 {
@@ -100,14 +103,13 @@ class Map
 	void unload();
 	void render(Layer *parentLayer);
 
-	inline SDL_Texture *const getMapTexture() { return m_mapTexture; }
+	inline TextureID const getMapTextureID() { return m_mapTextureID; }
 	inline const mapdata::MapData &getMapData() const { return m_mapData; }
 
    private:
-
 	std::string m_path;
 	mapdata::MapData m_mapData;
 	std::vector<std::unique_ptr<Tileset>> m_tilesets;
-	SDL_Texture *m_mapTexture = nullptr;
+	int m_mapTextureID = 0;
 	mapdata::LayerData m_objectLayer;
 };

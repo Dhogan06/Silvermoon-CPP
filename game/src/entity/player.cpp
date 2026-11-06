@@ -46,7 +46,7 @@ void move(
 	Rect *rect,
 	Vector2 *speed)
 {
-	if (!canMove(deltaTime, direction, rect, speed)) return;
+	// if (!canMove(deltaTime, direction, rect, speed)) return;
 	switch (direction)
 	{
 		case Up:

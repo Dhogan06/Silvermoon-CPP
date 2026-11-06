@@ -42,8 +42,8 @@ void EntityHandler::remove(Entity *entity)
 		[entity](const std::unique_ptr<Entity> &e) { return entity == e.get(); });
 }
 
-Entity *EntityHandler::get(uint32_t index) { return m_entities.at(index).get(); }
-Entity *EntityHandler::get(std::string name) 
+Entity *const EntityHandler::get(uint32_t index) { return m_entities.at(index).get(); }
+Entity *const EntityHandler::get(std::string name) 
 {
 	auto it = std::find_if(m_entities.begin(), m_entities.end(), [name](const std::unique_ptr<Entity>& entity)
 	{

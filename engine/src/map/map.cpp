@@ -1,5 +1,6 @@
 #include "map/map.hpp"
 
+#include <SDL3/SDL_error.h>
 #include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_surface.h>
@@ -15,10 +16,10 @@
 #include <string>
 #include <vector>
 
-#include "SDL3/SDL_error.h"
 #include "game_engine.hpp"
 #include "layer/layer.hpp"
 #include "map/tileset.hpp"
+#include "util/texture.hpp"
 
 using json = nlohmann::json;
 mapdata::LayerData objectLayer;
@@ -44,16 +45,23 @@ void drawTileToMap(
 {
 	if (tileID - 1 < 0) return;
 
-	auto it = std::find_if(tilesets->begin(), tilesets->end(), [tileID](const std::unique_ptr<Tileset>& tilesetA)
-	{
-		return tileID >= tilesetA->getFirstGID() && tileID < tilesetA->getFirstGID() + tilesetA->getTilesetData()->tilecount;
-	});
+	GameEngine &ge = GameEngine::get();
+
+	auto it = std::find_if(
+		tilesets->begin(),
+		tilesets->end(),
+		[tileID](const std::unique_ptr<Tileset> &tilesetA)
+		{
+			return tileID >= tilesetA->getFirstGID() &&
+				   tileID < tilesetA->getFirstGID() + tilesetA->getTilesetData()->tilecount;
+		});
 
 	int tileWidth = it->get()->getTilesetData()->tilewidth;
 	int tileHeight = it->get()->getTilesetData()->tileheight;
 	int columns = it->get()->getTilesetData()->columns;
 	int firstgid = it->get()->getFirstGID();
-	SDL_Texture *texture = it->get()->getTileset();
+	
+	SDL_Texture *texture = ge.getAssetHandler()->getAsset(it->get()->getTilesetID())->get();
 
 	SDL_FRect srcrect{ (float)((tileID - firstgid) % columns * tileWidth),
 					   (float)((tileID - firstgid) / columns * tileHeight),
@@ -68,7 +76,9 @@ void drawTileToMap(
 	SDL_RenderTexture(GameEngine::get().getRenderer(), texture, &srcrect, &dstrect);
 }
 
-SDL_Texture *processStaticLayer(mapdata::LayerData *layer, std::vector<std::unique_ptr<Tileset>> *tilesets)
+SDL_Texture *processStaticLayer(
+	mapdata::LayerData *layer,
+	std::vector<std::unique_ptr<Tileset>> *tilesets)
 {
 	GameEngine &ge = GameEngine::get();
 
@@ -82,7 +92,7 @@ SDL_Texture *processStaticLayer(mapdata::LayerData *layer, std::vector<std::uniq
 		SDL_TEXTUREACCESS_TARGET,
 		layer->width * tileWidth,
 		layer->height * tileHeight);
-	
+
 	if (!texture)
 	{
 		std::cerr << "Error: could not create texture: " << SDL_GetError() << std::endl;
@@ -103,11 +113,13 @@ SDL_Texture *processStaticLayer(mapdata::LayerData *layer, std::vector<std::uniq
 	}
 
 	SDL_SetRenderTarget(ge.getRenderer(), NULL);
-	
+
 	return texture;
 }
 
-SDL_Texture *proccessDynamicLayer(mapdata::LayerData *layer, std::vector<std::unique_ptr<Tileset>> *tilesets)
+SDL_Texture *proccessDynamicLayer(
+	mapdata::LayerData *layer,
+	std::vector<std::unique_ptr<Tileset>> *tilesets)
 {
 	return nullptr;
 	GameEngine &ge = GameEngine::get();
@@ -136,9 +148,14 @@ SDL_Texture *createMap(
 
 	float w, h;
 	SDL_GetTextureSize(textures.at(0), &w, &h);
-	SDL_Texture *texture = SDL_CreateTexture(ge.getRenderer(), SDL_PIXELFORMAT_UNKNOWN, SDL_TEXTUREACCESS_TARGET, w, h);
+	SDL_Texture *texture = SDL_CreateTexture(
+		ge.getRenderer(),
+		SDL_PIXELFORMAT_UNKNOWN,
+		SDL_TEXTUREACCESS_TARGET,
+		w,
+		h);
 	SDL_SetRenderTarget(ge.getRenderer(), texture);
-	for (SDL_Texture * texture : textures)
+	for (SDL_Texture *texture : textures)
 	{
 		SDL_RenderTexture(ge.getRenderer(), texture, NULL, NULL);
 		SDL_DestroyTexture(texture);
@@ -150,17 +167,19 @@ SDL_Texture *createMap(
 
 void Map::load()
 {
+	GameEngine &ge = GameEngine::get();
 	for (std::unique_ptr<Tileset> &tileset : m_tilesets)
 	{
 		tileset->load();
 	}
-	m_mapTexture = createMap(&m_mapData, &m_tilesets);
+	m_mapTextureID = ge.getAssetHandler()->addAsset(std::make_unique<Texture>(createMap(&m_mapData, &m_tilesets)));
 	m_objectLayer = objectLayer;
 }
 
 void Map::unload()
 {
-	SDL_DestroyTexture(m_mapTexture);
+	GameEngine &ge = GameEngine::get();
+	ge.getAssetHandler()->deleteAsset(m_mapTextureID);
 	for (std::unique_ptr<Tileset> &tileset : m_tilesets)
 	{
 		tileset->unload();
@@ -170,14 +189,15 @@ void Map::unload()
 void Map::render(Layer *parentLayer)
 {
 	GameEngine &ge = GameEngine::get();
+	SDL_Texture *texture = ge.getAssetHandler()->getAsset(getMapTextureID())->get();
 	float w, h;
-	SDL_GetTextureSize(getMapTexture(), &w, &h);
+	SDL_GetTextureSize(texture, &w, &h);
 	RenderHandler::RenderJob job;
 	job.rect.x = 0;
 	job.rect.y = 0;
 	job.rect.w = (float)w;
 	job.rect.h = (float)h;
-	job.sprite = getMapTexture();
+	job.sprite = getMapTextureID();
 	job.parentLayer = parentLayer;
 	job.orderByY = false;
 	ge.getRenderHandler()->registerJob(job);
