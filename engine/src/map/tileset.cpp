@@ -23,12 +23,11 @@ void Tileset::load()
 {
 	GameEngine &ge = GameEngine::get();
 
-	m_tilesetID = ge.getAssetHandler()->addAsset(
-		std::make_unique<Texture>(Texture::fromFile(ge.getRenderer(), m_tilesetData.image)));
+	m_tilesetID = ge.getAssetHandler()->add(Texture::fromFile(ge.getRenderer(), m_tilesetData.image));
 }
 
 void Tileset::unload()
 {
 	GameEngine &ge = GameEngine::get();
-	ge.getAssetHandler()->deleteAsset(m_tilesetID);
+	ge.getAssetHandler()->remove(m_tilesetID);
 }

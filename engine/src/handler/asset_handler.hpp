@@ -1,21 +1,33 @@
 #pragma once
 
-#include <memory>
+#include <cstdint>
 #include <unordered_map>
+#include <variant>
 
+#include "util/font.hpp"
 #include "util/texture.hpp"
+#include "util/types.hpp"
+
+using Asset = std::variant<Texture, Font>;
 
 class AssetHandler
 {
    public:
-    AssetHandler() = default;
-    ~AssetHandler() = default;
+	AssetHandler() = default;
+	~AssetHandler() = default;
 
-    int addAsset(std::unique_ptr<Texture> texture);
-    void deleteAsset(uint32_t id);
-    Texture *const getAsset(uint32_t id);
+	AssetID add(Asset asset);
+	void remove(AssetID id);
+	Asset *get(AssetID id);
+
+	template <typename T>
+	T *getAs(AssetID id)
+	{
+		Asset *a = get(id);
+		return a ? std::get_if<T>(a) : nullptr;
+	}
 
    private:
-    uint32_t m_counter = 0;
-    std::unordered_map<uint32_t, std::unique_ptr<Texture>> m_textures;
+	AssetID m_counter = 0;
+	std::unordered_map<AssetID, Asset> m_assets;
 };

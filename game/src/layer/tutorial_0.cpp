@@ -33,7 +33,7 @@ void Tutorial_0::load()
 	m_map.load();
 
 	float w, h;
-	ge.getAssetHandler()->getAsset(m_map.getMapTextureID())->getSize(&w, &h);
+	ge.getAssetHandler()->getAs<Texture>(m_map.getMapTextureID())->getSize(&w, &h);
 	ge.setWorldBounds(0, 0, w, h);
 	spawnPlayer(this, 0, 0);
 	ge.getLayerHandler()->add(std::make_unique<HUDLayer>());

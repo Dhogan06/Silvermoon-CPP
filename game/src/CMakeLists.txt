@@ -3,6 +3,7 @@
 target_sources(Silvermoon
     PRIVATE
         main.cpp
+        silvermoon.cpp
         entity/player.cpp
         layer/start_layer.cpp
         layer/tutorial_0.cpp

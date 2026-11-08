@@ -22,7 +22,6 @@
 #include "util/texture.hpp"
 
 using json = nlohmann::json;
-mapdata::LayerData objectLayer;
 
 Map::Map(std::string path)
 	: m_path(path)
@@ -60,8 +59,8 @@ void drawTileToMap(
 	int tileHeight = it->get()->getTilesetData()->tileheight;
 	int columns = it->get()->getTilesetData()->columns;
 	int firstgid = it->get()->getFirstGID();
-	
-	SDL_Texture *texture = ge.getAssetHandler()->getAsset(it->get()->getTilesetID())->get();
+
+	SDL_Texture *texture = ge.getAssetHandler()->getAs<Texture>(it->get()->getTilesetID())->get();
 
 	SDL_FRect srcrect{ (float)((tileID - firstgid) % columns * tileWidth),
 					   (float)((tileID - firstgid) / columns * tileHeight),
@@ -128,7 +127,7 @@ SDL_Texture *proccessDynamicLayer(
 
 void processObjectLayer(mapdata::LayerData layer)
 {
-	objectLayer = layer;
+	return;
 }
 
 SDL_Texture *createMap(
@@ -172,14 +171,13 @@ void Map::load()
 	{
 		tileset->load();
 	}
-	m_mapTextureID = ge.getAssetHandler()->addAsset(std::make_unique<Texture>(createMap(&m_mapData, &m_tilesets)));
-	m_objectLayer = objectLayer;
+	m_mapTextureID = ge.getAssetHandler()->add(Texture(createMap(&m_mapData, &m_tilesets)));
 }
 
 void Map::unload()
 {
 	GameEngine &ge = GameEngine::get();
-	ge.getAssetHandler()->deleteAsset(m_mapTextureID);
+	ge.getAssetHandler()->remove(m_mapTextureID);
 	for (std::unique_ptr<Tileset> &tileset : m_tilesets)
 	{
 		tileset->unload();
@@ -189,7 +187,7 @@ void Map::unload()
 void Map::render(Layer *parentLayer)
 {
 	GameEngine &ge = GameEngine::get();
-	SDL_Texture *texture = ge.getAssetHandler()->getAsset(getMapTextureID())->get();
+	SDL_Texture *texture = ge.getAssetHandler()->getAs<Texture>(getMapTextureID())->get();
 	float w, h;
 	SDL_GetTextureSize(texture, &w, &h);
 	RenderHandler::RenderJob job;

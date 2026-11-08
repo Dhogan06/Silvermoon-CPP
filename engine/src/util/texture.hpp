@@ -24,7 +24,10 @@ struct Texture
 	Texture &operator=(const Texture &) = delete;
 
 	Texture(Texture &&other) noexcept
-		: m_texture(std::exchange(other.m_texture, nullptr))
+		: m_texture(
+			  std::exchange(
+				  other.m_texture,
+				  nullptr))
 	{
 	}
 	Texture &operator=(Texture &&other) noexcept

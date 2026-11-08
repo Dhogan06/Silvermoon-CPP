@@ -6,8 +6,7 @@
 
 #include "util/color.hpp"
 #include "util/rect.hpp"
-
-using TextureID = uint32_t;
+#include "util/types.hpp"
 
 struct SDL_Texture;
 class Entity;
@@ -19,7 +18,7 @@ class RenderHandler
 	struct RenderJob
 	{
 		Rect rect;
-		std::variant<Color, TextureID> sprite;
+		std::variant<Color, AssetID> sprite;
 		Layer *parentLayer = nullptr;
 		uint8_t zIndexOffset = 0;
 		bool orderByY = true;

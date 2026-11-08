@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+using TilesetID = uint32_t;
+
 struct SDL_Texture;
 
 namespace mapdata
@@ -67,11 +69,11 @@ class Tileset
 
 	inline int const getFirstGID() { return m_firstgid; }
 	inline mapdata::TilesetData *const getTilesetData() { return &m_tilesetData; }
-	inline uint32_t const getTilesetID() { return m_tilesetID; }
+	inline TilesetID const getTilesetID() { return m_tilesetID; }
 
    private:
 	int m_firstgid = 0;
 	std::string m_path = NULL;
-	uint32_t m_tilesetID = 0;
+	TilesetID m_tilesetID = 0;
 	mapdata::TilesetData m_tilesetData;
 };

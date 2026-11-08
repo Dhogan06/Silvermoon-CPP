@@ -1,9 +1,6 @@
 #include "game_engine.hpp"
 
-#include <SDL3/SDL.h>
 #include <SDL3/SDL_pixels.h>
-#include <SDL3/SDL_rect.h>
-#include <SDL3/SDL_render.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
@@ -12,89 +9,64 @@
 #include <ctime>
 #include <iostream>
 
-// GameEngine
+
 void GameEngine::update(double deltaTime)
 {
-	getLayerHandler()->handleRequests();
 	getLayerHandler()->update(deltaTime);
 	getEntityHandler()->update(deltaTime);
+	getLayerHandler()->handleRequests();
 }
 
 void GameEngine::render()
 {
-	getRenderHandler()->render();
 	getLayerHandler()->render();
 	getEntityHandler()->render();
+	getRenderHandler()->render();
 }
 
 std::int8_t GameEngine::init(std::string windowName)
 {
+	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
-		if (!SDL_Init(SDL_INIT_VIDEO))
-		{
-			std::cerr << "Error: SDL could not be initalized!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
+		std::cerr << "Error: SDL could not be initalized!" << std::endl
+				  << SDL_GetError() << std::endl;
+		return -1;
+	}
 
-		if (!TTF_Init())
-		{
-			std::cerr << "Error: TTF could not be initialized!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
+	if (!TTF_Init())
+	{
+		std::cerr << "Error: TTF could not be initialized!" << std::endl
+				  << SDL_GetError() << std::endl;
+		return -1;
+	}
 
-		m_window = SDL_CreateWindow(windowName.c_str(), 800, 600, 0);
-		if (!m_window)
-		{
-			std::cerr << "Error: Window could not be created!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
+	m_window = SDL_CreateWindow(windowName.c_str(), 800, 600, 0);
+	if (!m_window)
+	{
+		std::cerr << "Error: Window could not be created!" << std::endl
+				  << SDL_GetError() << std::endl;
+		return -1;
+	}
 
-		m_renderer = SDL_CreateRenderer(getWindow(), NULL);
-		if (!m_renderer)
-		{
-			std::cerr << "Error: Renderer could not be created!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
-		if (!SDL_SetRenderVSync(getRenderer(), 1))
-		{
-			std::cerr << "Warning: Failed to enable VSnyc!" << std::endl;
-		}
+	m_renderer = SDL_CreateRenderer(getWindow(), NULL);
+	if (!m_renderer)
+	{
+		std::cerr << "Error: Renderer could not be created!" << std::endl
+				  << SDL_GetError() << std::endl;
+		return -1;
+	}
 
-		m_textEngine = TTF_CreateRendererTextEngine(getRenderer());
-		if (!m_textEngine)
-		{
-			std::cerr << "Error: Text Engine could not be created!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
+	if (!SDL_SetRenderVSync(getRenderer(), 1))
+	{
+		std::cerr << "Warning: Failed to enable VSnyc!" << std::endl;
+	}
 
-		m_fonts.pixelify12 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 12);
-		if (!m_fonts.pixelify12)
-		{
-			std::cerr << "Error: Font Could not be loaded!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
-
-		m_fonts.pixelify24 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 24);
-		if (!m_fonts.pixelify24)
-		{
-			std::cerr << "Error: Font Could not be loaded!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
-
-		m_fonts.pixelify48 = TTF_OpenFont("assets/fonts/PixelifySans-Regular.ttf", 48);
-		if (!m_fonts.pixelify48)
-		{
-			std::cerr << "Error: Font Could not be loaded!" << std::endl
-					  << SDL_GetError() << std::endl;
-			return -1;
-		}
+	m_textEngine = TTF_CreateRendererTextEngine(getRenderer());
+	if (!m_textEngine)
+	{
+		std::cerr << "Error: Text Engine could not be created!" << std::endl
+				  << SDL_GetError() << std::endl;
+		return -1;
 	}
 
 	std::srand(std::time({}));
@@ -137,9 +109,6 @@ void GameEngine::loop()
 
 void GameEngine::cleanup()
 {
-	TTF_CloseFont(getFonts()->pixelify12);
-	TTF_CloseFont(getFonts()->pixelify24);
-	TTF_CloseFont(getFonts()->pixelify48);
 	TTF_DestroyRendererTextEngine(getTextEngine());
 	SDL_DestroyRenderer(getRenderer());
 	SDL_DestroyWindow(getWindow());

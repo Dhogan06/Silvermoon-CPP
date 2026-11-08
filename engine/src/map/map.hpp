@@ -6,9 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "handler/asset_handler.hpp"
 #include "map/tileset.hpp"
-
-using TextureID = uint32_t;
 
 struct Layer;
 
@@ -103,13 +102,13 @@ class Map
 	void unload();
 	void render(Layer *parentLayer);
 
-	inline TextureID const getMapTextureID() { return m_mapTextureID; }
+	inline AssetID const getMapTextureID() { return m_mapTextureID; }
 	inline const mapdata::MapData &getMapData() const { return m_mapData; }
 
    private:
 	std::string m_path;
 	mapdata::MapData m_mapData;
 	std::vector<std::unique_ptr<Tileset>> m_tilesets;
-	int m_mapTextureID = 0;
+	AssetID m_mapTextureID = 0;
 	mapdata::LayerData m_objectLayer;
 };
