@@ -17,7 +17,7 @@ struct
 	TTF_Text *start;
 } text;
 
-Color color = { 255, 255, 255, 255 };
+Color color = { 255, 0, 255, 255 };
 
 void loadText()
 {
