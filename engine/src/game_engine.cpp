@@ -8,6 +8,9 @@
 #include <cstddef>
 #include <ctime>
 #include <iostream>
+#include "SDL3/SDL_audio.h"
+#include "SDL3/SDL_error.h"
+#include "SDL3_mixer/SDL_mixer.h"
 
 
 void GameEngine::update(double deltaTime)
@@ -40,6 +43,13 @@ std::int8_t GameEngine::init(std::string windowName)
 		return -1;
 	}
 
+	if (!MIX_Init())
+	{
+		std::cerr << "Error: MIX Could not be initialized!" << std::endl
+				  << SDL_GetError() << std::endl;
+		return -1;
+	}
+
 	m_window = SDL_CreateWindow(windowName.c_str(), 800, 600, 0);
 	if (!m_window)
 	{
@@ -65,6 +75,14 @@ std::int8_t GameEngine::init(std::string windowName)
 	if (!m_textEngine)
 	{
 		std::cerr << "Error: Text Engine could not be created!" << std::endl
+				  << SDL_GetError() << std::endl;
+		return -1;
+	}
+
+	m_mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
+	if (!m_mixer)
+	{
+		std::cerr << "Error: Mixer could not be created!" << std::endl
 				  << SDL_GetError() << std::endl;
 		return -1;
 	}
@@ -109,9 +127,11 @@ void GameEngine::loop()
 
 void GameEngine::cleanup()
 {
+	MIX_DestroyMixer(m_mixer);
 	TTF_DestroyRendererTextEngine(getTextEngine());
 	SDL_DestroyRenderer(getRenderer());
 	SDL_DestroyWindow(getWindow());
+	MIX_Quit();
 	TTF_Quit();
 	SDL_Quit();
 }

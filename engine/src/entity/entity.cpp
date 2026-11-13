@@ -24,6 +24,7 @@ void Entity::addComponent(std::unique_ptr<Component> component)
 		// TODO: Handle when component does exist.
 		return;
 	}
+	component->load();
 	m_components.push_back(std::move(component));
 }
 

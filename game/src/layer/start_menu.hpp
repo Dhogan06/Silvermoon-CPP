@@ -4,18 +4,18 @@
 
 #include "layer/layer.hpp"
 
-class StartLayer : public Layer
+class StartMenu : public Layer
 {
    public:
-	StartLayer()
+	StartMenu()
 		: Layer(
-			  "StartLayer",
+			  "StartMenu",
 			  0,
 			  false,
 			  true)
 	{
 	}
-	~StartLayer() = default;
+	~StartMenu() = default;
 	void load() override;
 	void unload() override;
 	void update(double deltaTime) override;

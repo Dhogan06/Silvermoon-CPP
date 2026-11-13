@@ -72,27 +72,9 @@ void move(
 	}
 }
 
-void Player::load()
+void loadKeybinds()
 {
 	GameEngine &ge = GameEngine::get();
-
-	addComponent(std::make_unique<Transform>(this));
-	Transform *transform = getComponent<Transform>();
-	transform->setRect({0, 0, 32, 32});
-	transform->setSpeed({100, 100});
-
-	// Set player as rendering referance for scrolling world (Camera).
-	int x, y, w, h;
-	ge.getWindowSize(&w, &h);
-	Rect *rect = getComponent<Transform>()->getRect();
-
-	x = (float)w / 2 - rect->w / 2;
-	y = (float)h / 2 - rect->h / 2;
-
-	ge.getRenderHandler()->setRenderReference(this);
-	ge.getRenderHandler()->setOffset(x, y);
-
-	// Add Keybinds for player
 	KeybindHandler *kbh = ge.getKeybindHandler();
 
 	KeybindHandler::Keybind upKey;
@@ -118,6 +100,32 @@ void Player::load()
 	rightKey.onKeyDown = []() { keydowns.right = true; };
 	rightKey.onKeyUp = []() { keydowns.right = false; };
 	kbh->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(rightKey)));
+}
+
+Player::Player() : Entity("player") 
+{
+	addComponent(std::make_unique<Transform>(this));
+	Transform *transform = getComponent<Transform>();
+	transform->setRect({0, 0, 32, 32});
+	transform->setSpeed({100, 100});
+}
+
+void Player::load()
+{
+	GameEngine &ge = GameEngine::get();
+
+	// Set player as rendering referance for scrolling world (Camera).
+	int x, y, w, h;
+	ge.getWindowSize(&w, &h);
+	Rect *rect = getComponent<Transform>()->getRect();
+
+	x = (float)w / 2 - rect->w / 2;
+	y = (float)h / 2 - rect->h / 2;
+
+	ge.getRenderHandler()->setRenderReference(this);
+	ge.getRenderHandler()->setOffset(x, y);
+
+	loadKeybinds();
 }
 
 void Player::unload()

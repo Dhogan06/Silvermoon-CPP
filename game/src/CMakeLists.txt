@@ -4,8 +4,14 @@ target_sources(Silvermoon
     PRIVATE
         main.cpp
         silvermoon.cpp
+        # Entities
         entity/player.cpp
-        layer/start_layer.cpp
+        entity/map_object.cpp
+        # Layers
+        layer/start_menu.cpp
         layer/tutorial_0.cpp
-        layer/hud_layer.cpp
+        layer/hud.cpp
+        # Map
+        map/map.cpp
+        map/tileset.cpp
 )

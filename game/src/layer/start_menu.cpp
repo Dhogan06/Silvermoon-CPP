@@ -1,4 +1,4 @@
-#include "layer/start_layer.hpp"
+#include "layer/start_menu.hpp"
 
 #include <SDL3_ttf/SDL_ttf.h>
 
@@ -17,7 +17,7 @@ struct
 	TTF_Text *start;
 } text;
 
-Color color = { 255, 0, 255, 255 };
+Color color = { 255, 255, 255, 255 };
 
 void loadText()
 {
@@ -74,7 +74,7 @@ void unloadText()
 	TTF_DestroyText(text.title);
 }
 
-void StartLayer::load()
+void StartMenu::load()
 {
 	GameEngine &ge = GameEngine::get();
 
@@ -91,16 +91,16 @@ void StartLayer::load()
 	loadText();
 }
 
-void StartLayer::unload()
+void StartMenu::unload()
 {
 	GameEngine &ge = GameEngine::get();
 	unloadText();
 	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_SPACE));
 }
 
-void StartLayer::update(double deltaTime) {}
+void StartMenu::update(double deltaTime) {}
 
-void StartLayer::render()
+void StartMenu::render()
 {
 	GameEngine &ge = GameEngine::get();
 	int windowW, windowH;

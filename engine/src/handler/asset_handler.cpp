@@ -4,6 +4,11 @@
 
 #include "util/types.hpp"
 
+void AssetHandler::unload()
+{
+	m_assets.clear();
+}
+
 AssetID AssetHandler::add(Asset asset)
 {
 	m_counter++;

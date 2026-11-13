@@ -5,16 +5,15 @@ target_sources(DauigiEngine
         game_engine.cpp
         # Handlers
         handler/asset_handler.cpp
+        handler/audio_handler.cpp
         handler/entity_handler.cpp
         handler/keybind_handler.cpp
         handler/layer_handler.cpp
         handler/render_handler.cpp
         # Entity
         entity/entity.cpp
-        # Map
-        map/map.cpp
-        map/tileset.cpp
         # util
+        util/audio.cpp
         util/font.cpp
         util/texture.cpp
 )

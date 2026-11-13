@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "handler/asset_handler.hpp"
 #include "map/tileset.hpp"
+#include "util/types.hpp"
 
 struct Layer;
 
@@ -93,6 +93,21 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 	tilesets)
 }  // namespace mapdata
 
+enum ObjectLayerType
+{
+	// TODO: Temp names. Change to something more meaningful.
+	// Data that tells the engine how to connect levels, zones, spawns, etc.
+	LevelData,
+	// Visual Objects that arent tiles.
+	MapObjects
+};
+
+struct ObjectLayer
+{
+	ObjectLayerType type;
+	std::vector<mapdata::ObjectData> objects;
+};
+
 class Map
 {
    public:
@@ -110,5 +125,5 @@ class Map
 	mapdata::MapData m_mapData;
 	std::vector<std::unique_ptr<Tileset>> m_tilesets;
 	AssetID m_mapTextureID = 0;
-	mapdata::LayerData m_objectLayer;
+	ObjectLayer m_objectLayer;
 };

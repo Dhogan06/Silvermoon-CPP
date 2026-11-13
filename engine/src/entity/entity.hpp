@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "entity/component/component.hpp"
+#include "util/identity.hpp"
 
 class Layer;
 /**
@@ -13,11 +14,14 @@ class Layer;
 class Entity
 {
    public:
-	Entity(std::string name) : m_name(name) {};
+	Entity(std::string name) 
+	{
+		m_identity.name = name;
+	};
 	virtual ~Entity() = default;
+
 	virtual void load() = 0;
 	virtual void unload() = 0;
-
 	virtual void update(double deltaTime);
 	virtual void render();
 
@@ -36,13 +40,10 @@ class Entity
 		return nullptr;
 	}
 
-	inline uint32_t getID() { return m_ID; }
-	inline void setID(uint32_t ID) { m_ID = ID; }
-	inline std::string getName() { return m_name; }
-
+	inline Identity *const getIdentity() { return &m_identity; }
+	
    private:
-	uint32_t m_ID = 0;
-	std::string m_name = NULL;
+	Identity m_identity;
 	Layer *m_parentLayer = nullptr;
 	std::vector<std::unique_ptr<Component>> m_components;
 };

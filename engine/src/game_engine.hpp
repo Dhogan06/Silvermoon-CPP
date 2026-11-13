@@ -4,7 +4,9 @@
 
 #include <cstdint>
 
+#include "SDL3_mixer/SDL_mixer.h"
 #include "handler/asset_handler.hpp"
+#include "handler/audio_handler.hpp"
 #include "handler/entity_handler.hpp"
 #include "handler/keybind_handler.hpp"
 #include "handler/layer_handler.hpp"
@@ -41,12 +43,14 @@ class GameEngine
 	inline SDL_Window *const getWindow() { return m_window; }
 	inline SDL_Renderer *const getRenderer() { return m_renderer; }
 	inline TTF_TextEngine *const getTextEngine() { return m_textEngine; }
+	inline MIX_Mixer *const getMixer() { return m_mixer; }
 
-	inline RenderHandler *const getRenderHandler() { return &m_renderHandler; }
-	inline KeybindHandler *const getKeybindHandler() { return &m_keybindHandler; }
 	inline AssetHandler *const getAssetHandler() { return &m_assetHandler; }
-	inline LayerHandler *const getLayerHandler() { return &m_layerHandler; }
+	inline AudioHandler *const getAudioHandler() { return &m_audioHandler; }
 	inline EntityHandler *const getEntityHandler() { return &m_entityHandler; }
+	inline KeybindHandler *const getKeybindHandler() { return &m_keybindHandler; }
+	inline LayerHandler *const getLayerHandler() { return &m_layerHandler; }
+	inline RenderHandler *const getRenderHandler() { return &m_renderHandler; }
 
 	inline bool const isRunning() { return m_isRunning; }
 	inline void setRunning(bool isRunning) { m_isRunning = isRunning; }
@@ -70,12 +74,14 @@ class GameEngine
 	SDL_Window *m_window = nullptr;
 	SDL_Renderer *m_renderer = nullptr;
 	TTF_TextEngine *m_textEngine = nullptr;
+	MIX_Mixer *m_mixer = nullptr;
 	// Handlers
-	RenderHandler m_renderHandler = RenderHandler();
-	KeybindHandler m_keybindHandler = KeybindHandler();
 	AssetHandler m_assetHandler = AssetHandler();
-	LayerHandler m_layerHandler = LayerHandler();
+	AudioHandler m_audioHandler = AudioHandler();
 	EntityHandler m_entityHandler = EntityHandler();
+	KeybindHandler m_keybindHandler = KeybindHandler();
+	LayerHandler m_layerHandler = LayerHandler();
+	RenderHandler m_renderHandler = RenderHandler();
 	bool m_isRunning = false;
 	GameEngine() = default;
 };

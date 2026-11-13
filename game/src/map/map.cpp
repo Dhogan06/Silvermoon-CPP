@@ -16,9 +16,12 @@
 #include <string>
 #include <vector>
 
+#include "entity/component/transform.hpp"
+#include "entity/map_object.hpp"
 #include "game_engine.hpp"
 #include "layer/layer.hpp"
 #include "map/tileset.hpp"
+#include "util/identity.hpp"
 #include "util/texture.hpp"
 
 using json = nlohmann::json;
@@ -127,6 +130,18 @@ SDL_Texture *proccessDynamicLayer(
 
 void processObjectLayer(mapdata::LayerData layer)
 {
+	for (mapdata::ObjectData objData : layer.objects)
+	{
+		std::unique_ptr<MapObject> newObj = std::make_unique<MapObject>(objData.properties);
+		Transform *newObjTransform = newObj->getComponent<Transform>();
+		Identity *newObjIdentity = newObj->getIdentity();
+		float x = objData.x, y = objData.y, width = objData.width, height = objData.height;
+		std::string name = objData.name, type = objData.type;
+		newObjTransform->setRect({x, y, width, height});
+		newObjIdentity->name = name;
+		newObjIdentity->type = type;
+		GameEngine::get().getEntityHandler()->add(std::move(newObj));
+	}
 	return;
 }
 

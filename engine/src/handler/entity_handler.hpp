@@ -15,8 +15,13 @@ class EntityHandler
 
 	void add(std::unique_ptr<Entity> entity);
 	void remove(Entity *);
-	Entity *const get(uint32_t index);
-	Entity *const get(std::string name);
+
+	Entity *get(uint32_t index);
+	Entity *getFirstWithName(std::string name);
+	Entity *getFirstWithType(std::string type);
+	std::vector<Entity *> getAllWithType(std::string type);
+	Entity *getFirstWithTag(std::string tag);
+	std::vector<Entity *> getAllWithTag(std::string tag);
 
    private:
 	std::vector<std::unique_ptr<Entity>> m_entities;

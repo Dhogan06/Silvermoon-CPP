@@ -1,4 +1,4 @@
-#include "layer/hud_layer.hpp"
+#include "layer/hud.hpp"
 
 #include "game_engine.hpp"
 
@@ -6,13 +6,13 @@
 int health = 65;
 int max_health = 100;
 
-void HUDLayer::load() {}
+void HUD::load() {}
 
-void HUDLayer::unload() {}
+void HUD::unload() {}
 
-void HUDLayer::update(double deltaTime) {}
+void HUD::update(double deltaTime) {}
 
-void HUDLayer::render()
+void HUD::render()
 {
 	GameEngine &ge = GameEngine::get();
 	{

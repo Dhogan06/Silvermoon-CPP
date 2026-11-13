@@ -2,12 +2,12 @@
 
 #include "layer/layer.hpp"
 
-class HUDLayer : public Layer
+class HUD : public Layer
 {
    public:
-	HUDLayer()
+	HUD()
 		: Layer(
-			  "HUDLayer",
+			  "HUD",
 			  10,
 			  false,
 			  true)

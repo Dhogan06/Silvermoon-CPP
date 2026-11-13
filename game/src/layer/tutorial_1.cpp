@@ -1,6 +1,6 @@
 #include "layer/tutorial_1.hpp"
 #include "game_engine.hpp"
-#include "layer/hud_layer.hpp"
+#include "layer/hud.hpp"
 
 void Tutorial_1::load()
 {
@@ -8,14 +8,14 @@ void Tutorial_1::load()
 
     m_map.load();
 
-	ge.getLayerHandler()->add(std::make_unique<HUDLayer>());
+	ge.getLayerHandler()->add(std::make_unique<HUD>());
 }
 
 void Tutorial_1::unload()
 {
     GameEngine &ge = GameEngine::get();
 
-	ge.getLayerHandler()->remove(ge.getLayerHandler()->getLayer("HUDLayer"));
+	ge.getLayerHandler()->remove(ge.getLayerHandler()->getLayer("HUD"));
 
 	m_map.unload();
 }
