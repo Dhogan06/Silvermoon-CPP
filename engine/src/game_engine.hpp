@@ -1,10 +1,10 @@
 #pragma once
 
+#include <SDL3_mixer/SDL_mixer.h>
 #include <memory.h>
 
 #include <cstdint>
 
-#include "SDL3_mixer/SDL_mixer.h"
 #include "handler/asset_handler.hpp"
 #include "handler/audio_handler.hpp"
 #include "handler/entity_handler.hpp"

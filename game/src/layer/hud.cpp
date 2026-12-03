@@ -23,7 +23,6 @@ void HUD::render()
 		job.rect.h = 32;
 		job.sprite = Color{ 255, 0, 0, 255 };
 		job.parentLayer = this;
-		job.zIndexOffset = 1;
 		ge.getRenderHandler()->registerJob(job);
 	}
 	{
@@ -34,7 +33,6 @@ void HUD::render()
 		job.rect.h = 32;
 		job.sprite = Color{ 0, 255, 0, 255 };
 		job.parentLayer = this;
-		job.zIndexOffset = 2;
 		ge.getRenderHandler()->registerJob(job);
 	}
 }

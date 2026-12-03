@@ -3,15 +3,15 @@
 
 #include "layer/layer.hpp"
 #include "map/map.hpp"
+#include "util/names.hpp"
 
 class Tutorial_1 : public Layer
 {
    public:
 	Tutorial_1()
-		: Layer(
-			  "tutorial_1",
-			  5)
+		: Layer(5)
 	{
+		name = Tutorial_1_n;
 	}
 	~Tutorial_1() = default;
 	void load() override;

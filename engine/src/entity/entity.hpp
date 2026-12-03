@@ -11,12 +11,12 @@ class Layer;
  * @brief The entity class, it makes up most objects.
  * 
  */
-class Entity
+class Entity : public Identity
 {
    public:
 	Entity(std::string name) 
 	{
-		m_identity.name = name;
+		this->name = name;
 	};
 	virtual ~Entity() = default;
 
@@ -39,11 +39,8 @@ class Entity
 		}
 		return nullptr;
 	}
-
-	inline Identity *const getIdentity() { return &m_identity; }
 	
    private:
-	Identity m_identity;
 	Layer *m_parentLayer = nullptr;
 	std::vector<std::unique_ptr<Component>> m_components;
 };

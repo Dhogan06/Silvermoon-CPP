@@ -45,39 +45,6 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 9,
-            "members": [
-                {
-                    "name": "location",
-                    "type": "string",
-                    "value": ""
-                }
-            ],
-            "name": "link",
-            "type": "class",
-            "useAs": [
-                "property",
-                "object",
-                "project"
-            ]
-        },
-        {
-            "color": "#ffa0a0a4",
-            "drawFill": true,
-            "id": 13,
-            "members": [
-            ],
-            "name": "link_spawn",
-            "type": "class",
-            "useAs": [
-                "property",
-                "object",
-                "project"
-            ]
-        },
-        {
-            "color": "#ffa0a0a4",
-            "drawFill": true,
             "id": 8,
             "members": [
                 {
@@ -91,6 +58,37 @@
             "useAs": [
                 "property",
                 "map",
+                "project"
+            ]
+        },
+        {
+            "id": 17,
+            "name": "map_id",
+            "storageType": "string",
+            "type": "enum",
+            "values": [
+                "tutorial_0",
+                "tutorial_1"
+            ],
+            "valuesAsFlags": false
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 9,
+            "members": [
+                {
+                    "name": "destination",
+                    "propertyType": "map_id",
+                    "type": "string",
+                    "value": "tutorial_0"
+                }
+            ],
+            "name": "map_link",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object",
                 "project"
             ]
         },

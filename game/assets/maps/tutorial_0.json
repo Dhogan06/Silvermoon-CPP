@@ -34,8 +34,8 @@
             "name":"Objects",
             "visible":true,
             "type":"objectgroup",
-            "objects":[{"id":16,"name":"Player Spawn","type":"spawn","x":208,"y":152,"width":0,"height":0,"rotation":0,"point":true},{"id":17,"name":"Link","type":"link","x":1600,"y":128,"width":32,"height":64,"rotation":0,"point":false,"properties":{"location":"tutorial_1"}}],
-            "properties":{"Layer Type":"object"}
+            "objects":[{"id":16,"name":"player_spawn","type":"spawn","x":192,"y":128,"width":0,"height":0,"rotation":0,"point":true},{"id":17,"name":"map_link_tutorial_1","type":"map_link","x":1600,"y":128,"width":32,"height":64,"rotation":0,"point":false,"properties":{"destination":"tutorial_1"}}],
+            "properties":{"layer_type":"object"}
         }
     ],
     "tilesets":[

@@ -1,17 +1,19 @@
 #pragma once
 
 #include "layer/layer.hpp"
+#include "util/names.hpp"
+
+#define NotYOrdered false
 
 class HUD : public Layer
 {
    public:
 	HUD()
 		: Layer(
-			  "HUD",
 			  10,
-			  false,
-			  true)
+			  NotYOrdered)
 	{
+		name = Hud_n;
 	}
 	void load() override;
 	void unload() override;

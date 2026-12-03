@@ -7,8 +7,9 @@
 
 #include "SDL3/SDL_error.h"
 #include "game_engine.hpp"
-#include "layer/tutorial_0.hpp"
 #include "silvermoon.hpp"
+#include "util/identity.hpp"
+#include "util/names.hpp"
 
 struct
 {
@@ -83,7 +84,8 @@ void StartMenu::load()
 	keybind.onKeyUp = [this]()
 	{
 		LayerHandler *lh = GameEngine::get().getLayerHandler();
-		lh->replace(std::make_unique<Tutorial_0>(), this);
+		lh->disableLayer(getFirstWithName(lh->begin(), lh->end(), Start_Menu_n)->get());
+		lh->enableLayer(getFirstWithName(lh->begin(), lh->end(), Tutorial_0_n)->get());
 	};
 	ge.getKeybindHandler()->addKeybind(
 		std::make_unique<KeybindHandler::Keybind>(std::move(keybind)));

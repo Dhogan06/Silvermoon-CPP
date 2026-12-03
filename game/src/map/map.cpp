@@ -21,7 +21,6 @@
 #include "game_engine.hpp"
 #include "layer/layer.hpp"
 #include "map/tileset.hpp"
-#include "util/identity.hpp"
 #include "util/texture.hpp"
 
 using json = nlohmann::json;
@@ -134,12 +133,11 @@ void processObjectLayer(mapdata::LayerData layer)
 	{
 		std::unique_ptr<MapObject> newObj = std::make_unique<MapObject>(objData.properties);
 		Transform *newObjTransform = newObj->getComponent<Transform>();
-		Identity *newObjIdentity = newObj->getIdentity();
 		float x = objData.x, y = objData.y, width = objData.width, height = objData.height;
 		std::string name = objData.name, type = objData.type;
-		newObjTransform->setRect({x, y, width, height});
-		newObjIdentity->name = name;
-		newObjIdentity->type = type;
+		newObjTransform->setRect({ x, y, width, height });
+		newObj->name = name;
+		newObj->type = type;
 		GameEngine::get().getEntityHandler()->add(std::move(newObj));
 	}
 	return;
@@ -154,7 +152,7 @@ SDL_Texture *createMap(
 
 	for (mapdata::LayerData &layer : mapData->layers)
 	{
-		std::string layerType = layer.properties.value("Layer Type", "static");
+		std::string layerType = layer.properties.value("layer_type", "static");
 		if (layerType == "static") textures.push_back(processStaticLayer(&layer, tilesets));
 		else if (layerType == "dynamic") textures.push_back(proccessDynamicLayer(&layer, tilesets));
 		else if (layerType == "object") processObjectLayer(layer);
@@ -212,6 +210,5 @@ void Map::render(Layer *parentLayer)
 	job.rect.h = (float)h;
 	job.sprite = getMapTextureID();
 	job.parentLayer = parentLayer;
-	job.orderByY = false;
 	ge.getRenderHandler()->registerJob(job);
 }

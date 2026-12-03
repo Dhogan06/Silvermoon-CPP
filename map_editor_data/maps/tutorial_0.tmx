@@ -117,16 +117,16 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="5" name="Objects" class="Layer" locked="1">
+ <objectgroup id="5" name="Objects" class="layer" locked="1">
   <properties>
-   <property name="Layer Type" propertytype="layer_type" value="object"/>
+   <property name="layer_type" propertytype="layer_type" value="object"/>
   </properties>
-  <object id="16" name="Player Spawn" type="spawn" x="208" y="152">
+  <object id="16" name="player_spawn" type="spawn" x="192" y="128">
    <point/>
   </object>
-  <object id="17" name="Link" type="link" x="1600" y="128" width="32" height="64">
+  <object id="17" name="map_link_tutorial_1" type="map_link" x="1600" y="128" width="32" height="64">
    <properties>
-    <property name="location" value="tutorial_1"/>
+    <property name="destination" propertytype="map_id" value="tutorial_1"/>
    </properties>
   </object>
  </objectgroup>

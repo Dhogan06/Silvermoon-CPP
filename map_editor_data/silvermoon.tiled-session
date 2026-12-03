@@ -1,11 +1,15 @@
 {
-    "activeFile": "tilesets/Grass.tsx",
+    "activeFile": "maps/tutorial_0.tmx",
+    "console.history": [
+        "const t = tiled.project.findTypeByName(\"map_id\");\ntiled.log(t ? (t.isEnum + \" | \" + t.values.length + \" values\") : \"type not found\");\ntiled.log(tiled.project.propertyTypes.map(p => p.name).join(\", \"));",
+        "tiled.log(Object.keys(Tiled).join(\", \"));\ntiled.log(Object.keys(EnumPropertyType).join(\", \"));\nconst t = tiled.project.findTypeByName(\"map_id\");\ntiled.log(\"current storageType: \" + t.storageType);"
+    ],
     "expandedProjectPaths": [
-        "templates",
-        ".",
-        "tilesets",
         "worlds",
-        "maps"
+        "tilesets",
+        "maps",
+        "templates",
+        "."
     ],
     "fileStates": {
         "Dirt.tsx": {
@@ -35,22 +39,22 @@
             "expandedObjectLayers": [
                 5
             ],
-            "scale": 4,
+            "scale": 0.75,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 800,
-                "y": 799.875
+                "x": 1998.6666666666665,
+                "y": 569.3333333333333
             }
         },
         "maps/tutorial_1.tmx": {
             "expandedObjectLayers": [
                 3
             ],
-            "scale": 1.5,
+            "scale": 2,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": -1030.6666666666665,
-                "y": 297.99999999999994
+                "x": -16,
+                "y": 380.5
             }
         },
         "tilesets/Dirt.tsx": {
@@ -83,12 +87,11 @@
             }
         }
     },
-    "last.exportedFilePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/tilesets",
+    "last.exportedFilePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/game/assets/maps",
     "last.imagePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/images/tilesets",
     "last.objectTemplatePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/templates",
     "last.worldFilePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/worlds",
     "loadedWorlds": [
-        "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/worlds/tutorial.world",
         "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/worlds/tutorial.world"
     ],
     "map.height": 50,
@@ -103,13 +106,13 @@
         "tilesets/Water.tsx"
     ],
     "project": "silvermoon.tiled-project",
-    "property.type": "list",
+    "property.type": "map_id",
     "recentFiles": [
-        "maps/tutorial_0.tmx",
         "tilesets/Water.tsx",
         "maps/tutorial_1.tmx",
         "tilesets/Dirt.tsx",
         "tilesets/Grass.tsx",
+        "maps/tutorial_0.tmx",
         "tutorial_0.tmx",
         "tutorial_1.tmx",
         "Grass.tsx",

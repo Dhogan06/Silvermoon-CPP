@@ -1,20 +1,25 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 
-class Layer
+#include "util/identity.hpp"
+#include "util/rect.hpp"
+#include "util/vector2.hpp"
+
+using LayerZIndex = uint8_t;
+
+class Layer : public Identity
 {
    public:
-	Layer(
-		std::string name,
-		std::uint8_t zIndex,
-		bool orderByY = true,
-		bool renderOnScreen = false)
-		: m_name(name)
-		, m_zIndex(zIndex)
-		, m_orderByY(orderByY)
-		, m_renderOnScreen(renderOnScreen)
+	explicit Layer(LayerZIndex zIndex)
+		: m_zIndex(zIndex)
+	{
+	}
+	explicit Layer(
+		LayerZIndex zIndex,
+		bool yOrdered)
+		: m_zIndex(zIndex)
+		, m_yOrdered(yOrdered)
 	{
 	}
 	virtual ~Layer() = default;
@@ -23,19 +28,23 @@ class Layer
 	virtual void update(double deltaTime) = 0;
 	virtual void render() = 0;
 
-	inline std::uint32_t getID() { return m_ID; }
-	inline void setID(std::uint32_t ID) { m_ID = ID; }
+	inline LayerZIndex const getZIndex() { return m_zIndex; }
 
-	inline std::string const getName() { return m_name; }
-	inline std::uint8_t const getZIndex() { return m_zIndex; }
+	inline Rect *const getRenderBounds() { return &m_renderBounds; }
+	inline void setRenderBounds(Rect bounds) { m_renderBounds = bounds; }
+	
+	inline Rect *const getRenderReference() { return m_renderReference; }
+	inline void setRenderReference(Rect *reference) { m_renderReference = reference; }
 
-	inline bool const isOrderByY() { return m_orderByY; }
-	inline bool const isRenderOnScreen() { return m_renderOnScreen; }
+	inline Vector2 *const getRenderOffset() { return &m_renderOffset; }
+	inline void setRenderOffset(Vector2 offset) { m_renderOffset = offset; }
+	
+	inline bool const isYOrdered() { return m_yOrdered; }
 
    private:
-	std::uint32_t m_ID;
-	std::string m_name;
-	std::uint8_t m_zIndex;
-	bool m_orderByY;
-	bool m_renderOnScreen;
+	LayerZIndex m_zIndex = 0;
+	Rect m_renderBounds;
+	Rect *m_renderReference;
+	Vector2 m_renderOffset;
+	bool m_yOrdered = true;
 };

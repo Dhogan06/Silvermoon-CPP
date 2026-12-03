@@ -1,23 +1,21 @@
 #include "game_engine.hpp"
 
+#include <SDL3/SDL_audio.h>
+#include <SDL3/SDL_error.h>
 #include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_video.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include <chrono>
 #include <cstddef>
 #include <ctime>
 #include <iostream>
-#include "SDL3/SDL_audio.h"
-#include "SDL3/SDL_error.h"
-#include "SDL3_mixer/SDL_mixer.h"
-
 
 void GameEngine::update(double deltaTime)
 {
 	getLayerHandler()->update(deltaTime);
 	getEntityHandler()->update(deltaTime);
-	getLayerHandler()->handleRequests();
 }
 
 void GameEngine::render()

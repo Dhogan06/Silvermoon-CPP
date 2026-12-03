@@ -10,6 +10,7 @@ target_sources(Silvermoon
         # Layers
         layer/start_menu.cpp
         layer/tutorial_0.cpp
+        layer/tutorial_1.cpp
         layer/hud.cpp
         # Map
         map/map.cpp

@@ -102,7 +102,7 @@ void loadKeybinds()
 	kbh->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(rightKey)));
 }
 
-Player::Player() : Entity("player") 
+Player::Player() : Entity("player")
 {
 	addComponent(std::make_unique<Transform>(this));
 	Transform *transform = getComponent<Transform>();
@@ -115,16 +115,16 @@ void Player::load()
 	GameEngine &ge = GameEngine::get();
 
 	// Set player as rendering referance for scrolling world (Camera).
-	int x, y, w, h;
+	float x, y; 
+	int w, h;
 	ge.getWindowSize(&w, &h);
 	Rect *rect = getComponent<Transform>()->getRect();
 
 	x = (float)w / 2 - rect->w / 2;
 	y = (float)h / 2 - rect->h / 2;
 
-	ge.getRenderHandler()->setRenderReference(this);
-	ge.getRenderHandler()->setOffset(x, y);
-
+	getParentLayer()->setRenderReference(rect);
+	getParentLayer()->setRenderOffset({x, y});
 	loadKeybinds();
 }
 
