@@ -1,7 +1,6 @@
 #pragma once
 
 #include <SDL3_mixer/SDL_mixer.h>
-#include <memory.h>
 
 #include <cstdint>
 
@@ -55,21 +54,7 @@ class GameEngine
 	inline bool const isRunning() { return m_isRunning; }
 	inline void setRunning(bool isRunning) { m_isRunning = isRunning; }
 
-	inline void setWorldBounds(
-		float x,
-		float y,
-		float w,
-		float h)
-	{
-		m_worldBounds.x = x;
-		m_worldBounds.y = y;
-		m_worldBounds.w = w;
-		m_worldBounds.h = h;
-	}
-	inline auto *const getWorldBounds() { return &m_worldBounds; }
-
    private:
-	Rect m_worldBounds;
 	// Graphic Context
 	SDL_Window *m_window = nullptr;
 	SDL_Renderer *m_renderer = nullptr;

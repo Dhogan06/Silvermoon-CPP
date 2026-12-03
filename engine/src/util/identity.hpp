@@ -75,12 +75,12 @@ Iterator getFirstWithType(
 	{
 		Identity identity = extractIdentity(*it);
 		if (identity.type == type) return it;
-		return end;
 	}
+	return end;
 }
 
 template <typename Iterator>
-Iterator getAllWithType(
+std::vector<Iterator> getAllWithType(
 	Iterator begin,
 	Iterator end,
 	std::string type)

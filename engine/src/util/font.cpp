@@ -19,5 +19,5 @@ Font Font::fromFile(
 void Font::reset(TTF_Font *font)
 {
 	if (m_font) TTF_CloseFont(m_font);
-	font = m_font;
+	m_font = font;
 }

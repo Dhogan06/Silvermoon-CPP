@@ -23,7 +23,7 @@ class RenderHandler
 
 	void render();
 
-	inline void registerJob(RenderJob &job) { m_jobs.push_back(job); }
+	inline void registerJob(const RenderJob &job) { m_jobs.push_back(job); }
 	
    private:
 	std::vector<RenderJob> m_jobs;

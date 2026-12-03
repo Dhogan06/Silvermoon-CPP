@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <ctime>
 #include <iostream>
+#include "handler/audio_handler.hpp"
 
 void GameEngine::update(double deltaTime)
 {
@@ -125,6 +126,13 @@ void GameEngine::loop()
 
 void GameEngine::cleanup()
 {
+	m_assetHandler.unload();
+	m_audioHandler.unload();
+	m_entityHandler.unload();
+	// TODO: make unload functions for these handlers.
+	// m_keybindHandler.unload();
+	// m_layerHandler.unload();
+	// m_renderHandler.unload();
 	MIX_DestroyMixer(m_mixer);
 	TTF_DestroyRendererTextEngine(getTextEngine());
 	SDL_DestroyRenderer(getRenderer());

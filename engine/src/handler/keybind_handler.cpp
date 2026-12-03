@@ -1,6 +1,7 @@
 #include "handler/keybind_handler.hpp"
 
 #include <algorithm>
+#include <cstdint>
 
 void KeybindHandler::addKeybind(std::unique_ptr<Keybind> keybind)
 {
@@ -15,7 +16,7 @@ void KeybindHandler::removeKeybind(Keybind *keybind)
 		{ return keybind->key == keybind1->key; });
 }
 
-bool KeybindHandler::keyExists(std::uint32_t key)
+bool KeybindHandler::keyExists(uint32_t key)
 {
 	return std::any_of(
 		m_keybinds.begin(),
@@ -23,7 +24,7 @@ bool KeybindHandler::keyExists(std::uint32_t key)
 		[key](const std::unique_ptr<Keybind> &keybind) { return key == keybind->key; });
 }
 
-KeybindHandler::Keybind *KeybindHandler::getKeybind(std::uint32_t key)
+KeybindHandler::Keybind *KeybindHandler::getKeybind(uint32_t key)
 {
 	auto keybind = std::find_if(
 		m_keybinds.begin(),

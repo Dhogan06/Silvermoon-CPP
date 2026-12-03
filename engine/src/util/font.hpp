@@ -24,12 +24,12 @@ struct Font
 				  nullptr))
 	{
 	}
-    Font &operator=(Font &&other) noexcept
+    const Font &operator=(Font &&other) noexcept
     {
         if (this != &other)
         {
             reset();
-            std::exchange(other.m_font, nullptr);
+            m_font = std::exchange(other.m_font, nullptr);
         }
         return *this;
     }
@@ -40,8 +40,8 @@ struct Font
 	TTF_Font *release() { return std::exchange(m_font, nullptr); }
 	TTF_Font *get() const { return m_font; }
 
-    explicit operator bool() { return m_font != nullptr; }
+    explicit operator bool() const { return m_font != nullptr; }
 
    private:
-	TTF_Font *m_font;
+	TTF_Font *m_font = nullptr;
 };

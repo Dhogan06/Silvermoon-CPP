@@ -18,6 +18,7 @@ void AudioHandler::play(AssetID audioID)
 	Audio *audio = ge.getAssetHandler()->getAs<Audio>(audioID);
 	MIX_Track *track = MIX_CreateTrack(ge.getMixer());
 	m_tracks.emplace(audioID, track);
+	// TODO: change to PlayTrack.
 	MIX_PlayAudio(ge.getMixer(), audio->get());
 }
 

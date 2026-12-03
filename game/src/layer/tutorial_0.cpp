@@ -60,7 +60,6 @@ void Tutorial_0::load()
 	float w, h;
 	assetHandler->getAs<Texture>(m_map.getMapTextureID())->getSize(&w, &h);
 	setRenderBounds({0, 0, w, h});
-	ge.setWorldBounds(0, 0, w, h);
 	spawnPlayer(this);
 	layerHandler->enableLayer(
 		getFirstWithName(layerHandler->begin(), layerHandler->end(), Hud_n)->get());

@@ -26,19 +26,18 @@ struct
 	bool right;
 } keydowns;
 
-bool canMove(
-	double deltaTime,
-	Direction direction,
-	Rect *rect,
-	Vector2 *speed)
-{
-	auto *worldBounds = GameEngine::get().getWorldBounds();
-	if (direction == Up && rect->y - speed->y * deltaTime < 0) return false;
-	if (direction == Down && rect->y + rect->h + speed->y * deltaTime > worldBounds->h) return false;
-	if (direction == Left && rect->x - speed->x * deltaTime < 0) return false;
-	if (direction == Right && rect->x + rect->w + speed->x * deltaTime > worldBounds->w) return false;
-	return true;
-}
+// bool canMove(
+// 	double deltaTime,
+// 	Direction direction,
+// 	Rect *rect,
+// 	Vector2 *speed)
+// {
+// 	if (direction == Up && rect->y - speed->y * deltaTime < 0) return false;
+// 	if (direction == Down && rect->y + rect->h + speed->y * deltaTime > worldBounds->h) return false;
+// 	if (direction == Left && rect->x - speed->x * deltaTime < 0) return false;
+// 	if (direction == Right && rect->x + rect->w + speed->x * deltaTime > worldBounds->w) return false;
+// 	return true;
+// }
 
 void move(
 	double deltaTime,
