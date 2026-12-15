@@ -11,7 +11,7 @@ class Tutorial_1 : public Layer
 	Tutorial_1()
 		: Layer(5)
 	{
-		name = Tutorial_1_n;
+		name = TUTORIAL_1_N;
 	}
 	~Tutorial_1() = default;
 	void load() override;
@@ -20,5 +20,5 @@ class Tutorial_1 : public Layer
 	void render() override;
 
    private:
-	Map m_map = Map("assets/maps/tutorial_1.json");
+	Map m_map = Map("assets/maps/tutorial_1.json", this);
 };

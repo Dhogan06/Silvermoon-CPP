@@ -3,6 +3,7 @@
 target_sources(DauigiEngine
     PUBLIC
         game_engine.cpp
+        layer/layer.cpp
         # Handlers
         handler/asset_handler.cpp
         handler/audio_handler.cpp
@@ -16,4 +17,5 @@ target_sources(DauigiEngine
         util/audio.cpp
         util/font.cpp
         util/texture.cpp
+        util/log.cpp
 )

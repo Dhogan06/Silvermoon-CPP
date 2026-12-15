@@ -15,7 +15,7 @@ namespace
 void spawnPlayer(Layer *parentLayer)
 {
 	GameEngine &ge = GameEngine::get();
-	EntityHandler *entityHandler = ge.getEntityHandler();
+	EntityHandler *entityHandler = parentLayer->getEntityHandler();
 	RenderHandler *renderHandler = ge.getRenderHandler();
 
 	std::unique_ptr<Player> player = std::make_unique<Player>();
@@ -48,7 +48,7 @@ void Tutorial_1::load()
 
 	m_map.load();
 
-	auto it = getFirstWithName(lh->begin(), lh->end(), Hud_n);
+	auto it = getFirstWithName(lh->begin(), lh->end(), HUD_N);
 	lh->enableLayer(it->get());
 
 	spawnPlayer(this);
@@ -69,5 +69,5 @@ void Tutorial_1::update(double deltaTime) {}
 
 void Tutorial_1::render()
 {
-	m_map.render(this);
+	m_map.render();
 }

@@ -1,3 +1,4 @@
+// #include <cassert>
 #include "game_engine.hpp"
 #include "silvermoon.hpp"
 

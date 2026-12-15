@@ -13,3 +13,4 @@ build_linux_debug
 build_window_debug
 build_linux_release
 build_window_release
+assets/

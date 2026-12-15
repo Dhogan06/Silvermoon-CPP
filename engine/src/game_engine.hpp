@@ -46,7 +46,7 @@ class GameEngine
 
 	inline AssetHandler *const getAssetHandler() { return &m_assetHandler; }
 	inline AudioHandler *const getAudioHandler() { return &m_audioHandler; }
-	inline EntityHandler *const getEntityHandler() { return &m_entityHandler; }
+	// inline EntityHandler *const getEntityHandler() { return &m_entityHandler; }
 	inline KeybindHandler *const getKeybindHandler() { return &m_keybindHandler; }
 	inline LayerHandler *const getLayerHandler() { return &m_layerHandler; }
 	inline RenderHandler *const getRenderHandler() { return &m_renderHandler; }
@@ -63,7 +63,7 @@ class GameEngine
 	// Handlers
 	AssetHandler m_assetHandler = AssetHandler();
 	AudioHandler m_audioHandler = AudioHandler();
-	EntityHandler m_entityHandler = EntityHandler();
+	// EntityHandler m_entityHandler = EntityHandler();
 	KeybindHandler m_keybindHandler = KeybindHandler();
 	LayerHandler m_layerHandler = LayerHandler();
 	RenderHandler m_renderHandler = RenderHandler();

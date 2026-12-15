@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object name="map_link" type="map_link" width="32" height="64">
+  <properties>
+   <property name="destination" propertytype="map_id" value="tutorial_1"/>
+  </properties>
+ </object>
+</template>

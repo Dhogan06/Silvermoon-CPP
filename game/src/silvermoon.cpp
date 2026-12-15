@@ -13,54 +13,53 @@
 #include "metadata.hpp"
 #include "util/audio.hpp"
 #include "util/identity.hpp"
+#include "util/names.hpp"
 #include "util/types.hpp"
 
-struct {
-	AssetID id1 = 0;
-	AssetID id2 = 0;
+struct
+{
+    AssetID id1 = 0;
+    AssetID id2 = 0;
 } music;
 
 MIX_Track *track;
 
-void initLayers()
-{
-	
-}
+void initLayers() {}
 
 uint8_t init()
 {
-	if (GameEngine::get().init(SILVERMOON_NAME) != 0)
-	{
-		std::cerr << "Error: Failed to create GameEngine!" << std::endl;
-		return -1;
-	}
+    if (GameEngine::get().init(SILVERMOON_NAME) != 0)
+    {
+        std::cerr << "Error: Failed to create GameEngine!" << std::endl;
+        return -1;
+    }
 
-	GameEngine &ge = GameEngine::get();
-	LayerHandler *layerHandler = ge.getLayerHandler();
+    GameEngine &ge = GameEngine::get();
+    LayerHandler *layerHandler = ge.getLayerHandler();
 
-	// Load fonts
-	Silvermoon::get().getFonts()->pixelify12 =
-		ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 12));
-	Silvermoon::get().getFonts()->pixelify24 =
-		ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 24));
-	Silvermoon::get().getFonts()->pixelify48 =
-		ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 48));
+    // Load fonts
+    Silvermoon::get().getFonts()->pixelify12 =
+        ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 12));
+    Silvermoon::get().getFonts()->pixelify24 =
+        ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 24));
+    Silvermoon::get().getFonts()->pixelify48 =
+        ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 48));
 
-	// Load Music
-	music.id1 = ge.getAssetHandler()->add(
-		Audio::fromFile("assets/audio/music/leberch-background-ambient-511854.mp3"));
-	music.id2 = ge.getAssetHandler()->add(
-		Audio::fromFile("assets/audio/music/glebator-cinematic-inspiring-513472.mp3"));
-	
-	ge.getAudioHandler()->play(music.id2);
+    // Load Music
+    music.id1 = ge.getAssetHandler()->add(
+        Audio::fromFile("assets/audio/music/leberch-background-ambient-511854.mp3"));
+    music.id2 = ge.getAssetHandler()->add(
+        Audio::fromFile("assets/audio/music/glebator-cinematic-inspiring-513472.mp3"));
 
-	
-	layerHandler->registerLayer(std::make_unique<StartMenu>());
-	layerHandler->registerLayer(std::make_unique<Tutorial_0>());
-	layerHandler->registerLayer(std::make_unique<Tutorial_1>());
-	layerHandler->registerLayer(std::make_unique<HUD>());
+    ge.getAudioHandler()->play(music.id2);
 
-	layerHandler->enableLayer(getFirstWithName(layerHandler->begin(), layerHandler->end(), Start_Menu_n)->get());
+    layerHandler->registerLayer(std::make_unique<StartMenu>());
+    layerHandler->registerLayer(std::make_unique<Tutorial_0>());
+    layerHandler->registerLayer(std::make_unique<Tutorial_1>());
+    layerHandler->registerLayer(std::make_unique<HUD>());
 
-	return 0;
+    layerHandler->enableLayer(
+        getFirstWithName(layerHandler->begin(), layerHandler->end(), START_MENU_N)->get());
+
+    return 0;
 }

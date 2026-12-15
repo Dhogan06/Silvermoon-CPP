@@ -19,7 +19,7 @@ set(SILVERMOON_ENGINE_DIR "${PROJECT_SOURCE_DIR}/../engine" CACHE PATH
 set(SILVERMOON_GOOGLETEST_VERSION "v1.18.0" CACHE STRING "GoogleTest git tag")
 
 # --- Paths --------------------------------------------------------------------
-set(ASSETS_DIR_NAME "assets")  # folder name, both inside game/ and next to the binary
+set(ASSETS_DIR_NAME "assets")  # folder name, both inside workspace root and next to the binary
 # Workspace root on purpose: build.py `clean --all` deletes ./vendored.
 set(SILVERMOON_VENDORED_DIR "${CMAKE_SOURCE_DIR}/vendored")
 

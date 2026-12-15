@@ -34,7 +34,7 @@ endif()
 add_custom_command(
     TARGET Silvermoon POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${PROJECT_SOURCE_DIR}/${ASSETS_DIR_NAME}"
+        "${CMAKE_SOURCE_DIR}/${ASSETS_DIR_NAME}"
         "$<TARGET_FILE_DIR:Silvermoon>/${ASSETS_DIR_NAME}"
     COMMENT "Copying game assets to the target executable directory..."
 )

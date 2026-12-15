@@ -7,6 +7,7 @@ target_sources(Silvermoon
         # Entities
         entity/player.cpp
         entity/map_object.cpp
+        entity/map_link.cpp
         # Layers
         layer/start_menu.cpp
         layer/tutorial_0.cpp

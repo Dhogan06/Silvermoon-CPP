@@ -14,6 +14,8 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 # Tests are only built when the engine is the top-level project, not when a
 # game pulls it in with add_subdirectory().
 option(DAUIGI_BUILD_TESTS "Build the engine unit tests" ${PROJECT_IS_TOP_LEVEL})
+# option(DAUIGI_BUILD_TESTS "Build the engine unit tests" ON)
+
 
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/config.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/dependencies.cmake)

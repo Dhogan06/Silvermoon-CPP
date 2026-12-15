@@ -16,6 +16,7 @@ set(DAUIGI_SDL_VERSION        "release-3.4.0" CACHE STRING "SDL3 git tag")
 set(DAUIGI_SDL_TTF_VERSION    "release-3.2.0" CACHE STRING "SDL3_ttf git tag")
 set(DAUIGI_SDL_IMAGE_VERSION  "release-3.2.0" CACHE STRING "SDL3_image git tag")
 set(DAUIGI_SDL_MIXER_VERSION  "release-3.2.0" CACHE STRING "SDL3_mixer git tag")
+set(DAUIGI_ENTT_VERSION       "v4.0.0"        CACHE STRING "ENTT git tag")
 set(DAUIGI_JSON_VERSION       "v3.12.0"       CACHE STRING "nlohmann/json git tag")
 set(DAUIGI_GOOGLETEST_VERSION "v1.18.0"       CACHE STRING "GoogleTest git tag (tests only)")
 
@@ -28,6 +29,9 @@ option(DAUIGI_SDL_JOYSTICK "Build SDL's joystick subsystem"   OFF)
 option(DAUIGI_SDL_HAPTIC   "Build SDL's haptic subsystem"     OFF)
 option(DAUIGI_SDL_CAMERA   "Build SDL's camera subsystem"     OFF)
 option(DAUIGI_SDL_SENSOR   "Build SDL's sensor subsystem"     OFF)
+
+# --- EnTT Options ------------------------------------------------------------
+option(ENTT_INSTALL        "Install EnTT"                     ON)
 
 # --- Where fetched dependencies are checked out ------------------------------
 set(DAUIGI_VENDORED_DIR "${PROJECT_SOURCE_DIR}/vendored" CACHE PATH

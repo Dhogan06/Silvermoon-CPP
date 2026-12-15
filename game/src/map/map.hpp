@@ -111,19 +111,20 @@ struct ObjectLayer
 class Map
 {
    public:
-	Map(std::string path);
+	Map(std::string path, Layer *parentLayer);
 	~Map() = default;
 	void load();
 	void unload();
-	void render(Layer *parentLayer);
+	void render();
 
 	inline AssetID const getMapTextureID() { return m_mapTextureID; }
 	inline const mapdata::MapData &getMapData() const { return m_mapData; }
 
    private:
-	std::string m_path;
+	std::string m_path = "";
 	mapdata::MapData m_mapData;
 	std::vector<std::unique_ptr<Tileset>> m_tilesets;
+	Layer *m_parentLayer = nullptr;
 	AssetID m_mapTextureID = 0;
 	ObjectLayer m_objectLayer;
 };

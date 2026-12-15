@@ -13,7 +13,7 @@ class HUD : public Layer
 			  10,
 			  NotYOrdered)
 	{
-		name = Hud_n;
+		name = HUD_N;
 	}
 	void load() override;
 	void unload() override;

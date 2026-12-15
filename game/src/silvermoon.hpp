@@ -1,12 +1,14 @@
 #pragma once
 
 #include <cstdint>
+
 #include "util/types.hpp"
 
 class Silvermoon
 {
    public:
-    static Silvermoon &get() {
+    static Silvermoon &get()
+    {
         static Silvermoon instance;
         return instance;
     }
@@ -14,7 +16,8 @@ class Silvermoon
     Silvermoon(const Silvermoon &) = delete;
     Silvermoon operator=(const Silvermoon &) = delete;
 
-    inline auto *getFonts() { return &m_fonts; }
+    inline auto *getFonts()
+    { return &m_fonts; }
 
    private:
     struct

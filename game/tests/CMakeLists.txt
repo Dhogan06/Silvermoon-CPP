@@ -12,7 +12,6 @@ FetchContent_MakeAvailable(googletest)
 # Game tests only: anything that just exercises the engine belongs in the
 # engine's own tests. Test sources plus the game sources under test.
 add_executable(run_tests
-    # player_test.cpp
     # ${PROJECT_SOURCE_DIR}/src/entity/player.cpp
 )
 target_include_directories(run_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)

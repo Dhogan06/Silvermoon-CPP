@@ -26,6 +26,11 @@ Vector2 referenceMath(RenderHandler::RenderJob job)
 {
 	Rect *renderBounds = job.parentLayer->getRenderBounds();
 	Rect *renderRef = job.parentLayer->getRenderReference();
+	if (!renderRef)
+	{
+		Rect ref = {0, 0, 0, 0};
+		renderRef = &ref;
+	}
 	Vector2 *renderOffset = job.parentLayer->getRenderOffset();
 
 	Vector2 ref{ renderRef->x, renderRef->y };

@@ -52,6 +52,13 @@ FetchContent_Declare(SDL3_mixer
     SOURCE_DIR     "${DAUIGI_VENDORED_DIR}/SDL_mixer"
     OVERRIDE_FIND_PACKAGE
 )
+FetchContent_Declare(EnTT
+    GIT_REPOSITORY "https://github.com/skypjack/entt.git"
+    GIT_TAG        "${DAUIGI_ENTT_VERSION}"
+    GIT_SHALLOW    TRUE
+    SOURCE_DIR     "${DAUIGI_VENDORED_DIR}/EnTT"
+    OVERRIDE_FIND_PACKAGE
+)
 FetchContent_Declare(nlohmann_json
     GIT_REPOSITORY "https://github.com/nlohmann/json.git"
     GIT_TAG        "${DAUIGI_JSON_VERSION}"
@@ -60,4 +67,4 @@ FetchContent_Declare(nlohmann_json
 )
 
 # SDL3 first: the satellite libraries find_package(SDL3) against it.
-FetchContent_MakeAvailable(SDL3 SDL3_ttf SDL3_image SDL3_mixer nlohmann_json)
+FetchContent_MakeAvailable(SDL3 SDL3_ttf SDL3_image SDL3_mixer EnTT nlohmann_json)

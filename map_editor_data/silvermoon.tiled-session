@@ -5,11 +5,11 @@
         "tiled.log(Object.keys(Tiled).join(\", \"));\ntiled.log(Object.keys(EnumPropertyType).join(\", \"));\nconst t = tiled.project.findTypeByName(\"map_id\");\ntiled.log(\"current storageType: \" + t.storageType);"
     ],
     "expandedProjectPaths": [
-        "worlds",
-        "tilesets",
         "maps",
+        ".",
+        "worlds",
         "templates",
-        "."
+        "tilesets"
     ],
     "fileStates": {
         "Dirt.tsx": {
@@ -39,11 +39,11 @@
             "expandedObjectLayers": [
                 5
             ],
-            "scale": 0.75,
+            "scale": 2,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 1998.6666666666665,
-                "y": 569.3333333333333
+                "x": 1632.25,
+                "y": 159.75
             }
         },
         "maps/tutorial_1.tmx": {
@@ -53,8 +53,8 @@
             "scale": 2,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": -16,
-                "y": 380.5
+                "x": 819.25,
+                "y": 800.25
             }
         },
         "tilesets/Dirt.tsx": {
@@ -87,12 +87,12 @@
             }
         }
     },
-    "last.exportedFilePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/game/assets/maps",
-    "last.imagePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/assets/images/tilesets",
-    "last.objectTemplatePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/templates",
-    "last.worldFilePath": "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/worlds",
+    "last.exportedFilePath": "/home/dhogan06/Documents/Development/C_C++/Silvermoon/assets/maps",
+    "last.imagePath": "/home/dhogan06/Documents/Development/C_C++/Silvermoon/assets/images/tilesets",
+    "last.objectTemplatePath": "/home/dhogan06/Documents/Development/C_C++/Silvermoon/map_editor_data/templates",
+    "last.worldFilePath": "/home/dhogan06/Documents/Development/C_C++/Silvermoon/map_editor_data/worlds",
     "loadedWorlds": [
-        "/home/dhogan06/Documents/Development/CC++/Silvermoon/map_editor_data/worlds/tutorial.world"
+        "/home/dhogan06/Documents/Development/C_C++/Silvermoon/map_editor_data/worlds/tutorial.world"
     ],
     "map.height": 50,
     "map.lastUsedExportFilter": "Silvermoon map (*.json)",

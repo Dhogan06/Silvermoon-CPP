@@ -12,7 +12,6 @@ include(${CMAKE_CURRENT_LIST_DIR}/cmake/targets.cmake)
 
 # The Silvermoon target now exists; src/ attaches its source files to it.
 add_subdirectory(src)
-
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

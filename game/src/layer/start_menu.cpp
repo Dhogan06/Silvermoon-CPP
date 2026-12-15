@@ -84,8 +84,8 @@ void StartMenu::load()
 	keybind.onKeyUp = [this]()
 	{
 		LayerHandler *lh = GameEngine::get().getLayerHandler();
-		lh->disableLayer(getFirstWithName(lh->begin(), lh->end(), Start_Menu_n)->get());
-		lh->enableLayer(getFirstWithName(lh->begin(), lh->end(), Tutorial_0_n)->get());
+		lh->disableLayer(getFirstWithName(lh->begin(), lh->end(), START_MENU_N)->get());
+		lh->enableLayer(getFirstWithName(lh->begin(), lh->end(), TUTORIAL_0_N)->get());
 	};
 	ge.getKeybindHandler()->addKeybind(
 		std::make_unique<KeybindHandler::Keybind>(std::move(keybind)));

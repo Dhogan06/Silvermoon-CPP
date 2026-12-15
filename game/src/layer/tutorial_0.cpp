@@ -17,81 +17,76 @@
 
 namespace
 {
-Vector2 getPlayerSpawn()
+Vector2 getPlayerSpawn(Layer *layer)
 {
-	Vector2 vec2;
-	GameEngine &ge = GameEngine::get();
-	EntityHandler *entityHandler = ge.getEntityHandler();
-	auto it = getFirstWithName(entityHandler->begin(), entityHandler->end(), Player_Spawn_n);
-	if (it == entityHandler->end()) return { 0, 0 };
-	Entity *mapObj = it->get();
-	Transform *mapTransform = mapObj->getComponent<Transform>();
-	vec2.x = mapTransform->getRect()->x;
-	vec2.y = mapTransform->getRect()->y;
-	return vec2;
+    Vector2 vec2;
+    GameEngine &ge = GameEngine::get();
+    EntityHandler *entityHandler = layer->getEntityHandler();
+    auto it = getFirstWithName(entityHandler->begin(), entityHandler->end(), PLAYER_SPAWN_N);
+    if (it == entityHandler->end())
+        return { 0, 0 };
+    Entity *mapObj = it->get();
+    Transform *mapTransform = mapObj->getComponent<Transform>();
+    vec2.x = mapTransform->getRect()->x;
+    vec2.y = mapTransform->getRect()->y;
+    return vec2;
 }
 
 void spawnPlayer(Layer *parentLayer)
 {
-	GameEngine &ge = GameEngine::get();
+    GameEngine &ge = GameEngine::get();
 
-	std::unique_ptr<Player> player = std::make_unique<Player>();
-	Transform *playerTransform = player->getComponent<Transform>();
-	Rect *rect = playerTransform->getRect();
+    std::unique_ptr<Player> player = std::make_unique<Player>();
+    Transform *playerTransform = player->getComponent<Transform>();
+    Rect *rect = playerTransform->getRect();
 
-	Vector2 playerSpawn = getPlayerSpawn();
-	Rect newRect{ playerSpawn.x, playerSpawn.y, rect->w, rect->h };
+    Vector2 playerSpawn = getPlayerSpawn(parentLayer);
+    Rect newRect{ playerSpawn.x, playerSpawn.y, rect->w, rect->h };
 
-	playerTransform->setRect(newRect);
-	player->setParentLayer(parentLayer);
-	player->name = Player_n;
-	ge.getEntityHandler()->add(std::move(player));
+    playerTransform->setRect(newRect);
+    player->setParentLayer(parentLayer);
+    player->name = PLAYER_N;
+
+    parentLayer->addEntity(std::move(player));
 }
 }  // namespace
 
 void Tutorial_0::load()
 {
-	GameEngine &ge = GameEngine::get();
-	AssetHandler *assetHandler = ge.getAssetHandler();
-	LayerHandler *layerHandler = ge.getLayerHandler();
+    Layer::load();
+    GameEngine &ge = GameEngine::get();
+    AssetHandler *assetHandler = ge.getAssetHandler();
+    LayerHandler *layerHandler = ge.getLayerHandler();
 
-	m_map.load();
+    m_map.load();
 
-	float w, h;
-	assetHandler->getAs<Texture>(m_map.getMapTextureID())->getSize(&w, &h);
-	setRenderBounds({0, 0, w, h});
-	spawnPlayer(this);
-	layerHandler->enableLayer(
-		getFirstWithName(layerHandler->begin(), layerHandler->end(), Hud_n)->get());
+    float w, h;
+    assetHandler->getAs<Texture>(m_map.getMapTextureID())->getSize(&w, &h);
+    setRenderBounds({ 0, 0, w, h });
+    spawnPlayer(this);
+    layerHandler->enableLayer(
+        getFirstWithName(layerHandler->begin(), layerHandler->end(), HUD_N)->get());
 }
 
 void Tutorial_0::unload()
 {
-	GameEngine &ge = GameEngine::get();
-	LayerHandler *layerHandler = ge.getLayerHandler();
-	EntityHandler *entityHandler = ge.getEntityHandler();
+    Layer::unload();
+    GameEngine &ge = GameEngine::get();
+    LayerHandler *layerHandler = ge.getLayerHandler();
 
-	std::vector<Entity *> entitiesToRemove;
-	for (auto it = entityHandler->begin(); it != entityHandler->end(); ++it)
-	{
-		entitiesToRemove.push_back(it->get());
-	}
-	for (Entity *e : entitiesToRemove)
-	{
-		entityHandler->remove(e);
-	}
-
-	auto it = getFirstWithName(layerHandler->begin(), layerHandler->end(), Hud_n);
-	if (it != layerHandler->end())
-	{
-		ge.getLayerHandler()->disableLayer(it->get());
-	}
-	m_map.unload();
+    auto it = getFirstWithName(layerHandler->begin(), layerHandler->end(), HUD_N);
+    if (it != layerHandler->end())
+    {
+        ge.getLayerHandler()->disableLayer(it->get());
+    }
+    m_map.unload();
 }
 
-void Tutorial_0::update(double deltaTime) {}
+void Tutorial_0::update(double deltaTime)
+{ Layer::update(deltaTime); }
 
 void Tutorial_0::render()
 {
-	m_map.render(this);
+    Layer::render();
+    m_map.render();
 }

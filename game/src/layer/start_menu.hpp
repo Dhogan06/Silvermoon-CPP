@@ -15,7 +15,7 @@ class StartMenu : public Layer
 			  0,
 			  NotYOrdered)
 	{
-		name = Start_Menu_n;
+		name = START_MENU_N;
 	}
 	~StartMenu() = default;
 	void load() override;

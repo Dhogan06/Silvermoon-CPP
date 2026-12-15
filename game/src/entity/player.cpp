@@ -8,6 +8,7 @@
 #include "entity/component/transform.hpp"
 #include "entity/entity.hpp"
 #include "game_engine.hpp"
+#include "util/names.hpp"
 #include "util/vector2.hpp"
 
 enum Direction
@@ -101,7 +102,7 @@ void loadKeybinds()
 	kbh->addKeybind(std::make_unique<KeybindHandler::Keybind>(std::move(rightKey)));
 }
 
-Player::Player() : Entity("player")
+Player::Player() : Entity(PLAYER_N)
 {
 	addComponent(std::make_unique<Transform>(this));
 	Transform *transform = getComponent<Transform>();
@@ -111,6 +112,7 @@ Player::Player() : Entity("player")
 
 void Player::load()
 {
+	Entity::load();
 	GameEngine &ge = GameEngine::get();
 
 	// Set player as rendering referance for scrolling world (Camera).
@@ -129,6 +131,7 @@ void Player::load()
 
 void Player::unload()
 {
+	Entity::unload();
 	GameEngine &ge = GameEngine::get();
 	// NOTE: SDLK is okay for now, no reason to make a struct for keys.
 	ge.getKeybindHandler()->removeKeybind(ge.getKeybindHandler()->getKeybind(SDLK_W));
