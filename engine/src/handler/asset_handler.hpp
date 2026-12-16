@@ -1,35 +1,35 @@
 #pragma once
 
 #include <unordered_map>
+#include <vector>
 #include <variant>
 
-#include "util/audio.hpp"
-#include "util/font.hpp"
-#include "util/texture.hpp"
 #include "util/types.hpp"
-
-using Asset = std::variant<Texture, Font, Audio>;
 
 class AssetHandler
 {
    public:
-	AssetHandler() = default;
-	~AssetHandler() = default;
+    AssetHandler() = default;
+    ~AssetHandler() = default;
 
-	void unload();
+    AssetHandler(const AssetHandler &) = delete;
+    AssetHandler &operator=(const AssetHandler &) = delete;
+    AssetHandler(AssetHandler &&) = delete;
+    AssetHandler &operator=(AssetHandler &&) = delete;
 
-	AssetID add(Asset asset);
-	void remove(AssetID id);
-	Asset *get(AssetID id);
+    void unload();
 
-	template <typename T>
-	T *getAs(AssetID id)
-	{
-		Asset *a = get(id);
-		return a ? std::get_if<T>(a) : nullptr;
-	}
+    AssetID add(Asset asset);
+    void remove(AssetID id);
+    Asset *get(AssetID id);
+
+    template <typename T>
+    T *getAs(AssetID id)
+    {
+        Asset *a = get(id);
+        return a ? std::get_if<T>(a) : nullptr;
+    }
 
    private:
-	AssetID m_counter = 0;
-	std::unordered_map<AssetID, Asset> m_assets;
+    std::unordered_map<AssetID, Asset> m_assets;
 };

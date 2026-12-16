@@ -13,6 +13,14 @@
 class LayerHandler
 {
    public:
+	LayerHandler() = default;
+	~LayerHandler() = default;
+
+	LayerHandler(const LayerHandler &) = delete;
+	LayerHandler &operator=(const LayerHandler &) = delete;
+	LayerHandler(LayerHandler &&) = delete;
+	LayerHandler &operator=(LayerHandler &&) = delete;
+
 	/// Updates all of the active layers.
 	///
 	/// @param deltaTime The time between each update. Use for per-second instead of per-update.
@@ -20,7 +28,7 @@ class LayerHandler
 
 	/// Renders all of the active layers.
 	void render();
-
+	
 
 	/// Used to register a layer to the handler.
 	///

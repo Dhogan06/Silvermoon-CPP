@@ -6,7 +6,6 @@
 
 #include "handler/asset_handler.hpp"
 #include "handler/audio_handler.hpp"
-#include "handler/entity_handler.hpp"
 #include "handler/keybind_handler.hpp"
 #include "handler/layer_handler.hpp"
 #include "handler/render_handler.hpp"
@@ -46,7 +45,6 @@ class GameEngine
 
 	inline AssetHandler *const getAssetHandler() { return &m_assetHandler; }
 	inline AudioHandler *const getAudioHandler() { return &m_audioHandler; }
-	// inline EntityHandler *const getEntityHandler() { return &m_entityHandler; }
 	inline KeybindHandler *const getKeybindHandler() { return &m_keybindHandler; }
 	inline LayerHandler *const getLayerHandler() { return &m_layerHandler; }
 	inline RenderHandler *const getRenderHandler() { return &m_renderHandler; }
@@ -63,7 +61,6 @@ class GameEngine
 	// Handlers
 	AssetHandler m_assetHandler = AssetHandler();
 	AudioHandler m_audioHandler = AudioHandler();
-	// EntityHandler m_entityHandler = EntityHandler();
 	KeybindHandler m_keybindHandler = KeybindHandler();
 	LayerHandler m_layerHandler = LayerHandler();
 	RenderHandler m_renderHandler = RenderHandler();

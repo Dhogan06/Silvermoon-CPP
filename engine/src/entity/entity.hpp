@@ -1,46 +1,61 @@
 #pragma once
 
+#include <concepts>
 #include <memory>
+#include <utility>
 #include <vector>
 
-#include "entity/component/component.hpp"
+// #include "entity/component/component.hpp"
 #include "util/identity.hpp"
 
+class Component;
 class Layer;
-/**
- * @brief The entity class, it makes up most objects.
- * 
- */
-class Entity : public Identity
+
+/// The entity class. Almost every object in the game will be an entity.
+class Entity final : public dauigi::identity::Identity
 {
    public:
-	Entity(std::string name) 
-	{
-		this->name = name;
-	};
-	virtual ~Entity() = default;
+    Entity(Layer &parentLayer);
+    ~Entity();
 
-	virtual void load() = 0;
-	virtual void unload() = 0;
-	virtual void update(double deltaTime);
-	virtual void render();
+    void load();
+    void unload() noexcept;
+    void update(double deltaTime);
+    void render();
 
-	inline Layer *getParentLayer() { return m_parentLayer; }
-	inline void setParentLayer(Layer *layer) { m_parentLayer = layer; }
+    inline Layer *getParentLayer()
+    {
+        return &m_parentLayer;
+    }
 
-	void addComponent(std::unique_ptr<Component> component);
-	template <typename T>
-	inline T *getComponent()
-	{
-		for (std::unique_ptr<Component> &c : m_components)
-		{
-			T *casted = dynamic_cast<T *>(c.get());
-			if (casted) return casted;
-		}
-		return nullptr;
-	}
-	
+    template <std::derived_from<Component> T, typename... Args>
+    T &addComponent(Args &&...args)
+    {
+        if (T *existing = getComponent<T>())
+            return *existing;
+
+        auto component = std::make_unique<T>(*this, std::forward<Args>(args)...);
+        T &ref = *component;
+        m_components.push_back(std::move(component));
+        if (m_loaded)
+            ref.load();
+        return ref;
+    }
+
+    template <std::derived_from<Component> T>
+    T *getComponent()
+    {
+        for (const std::unique_ptr<Component> &c : m_components)
+        {
+            T *casted = dynamic_cast<T *>(c.get());
+            if (casted)
+                return casted;
+        }
+        return nullptr;
+    }
+
    private:
-	Layer *m_parentLayer = nullptr;
-	std::vector<std::unique_ptr<Component>> m_components;
+    bool m_loaded = false;
+    Layer &m_parentLayer;
+    std::vector<std::unique_ptr<Component>> m_components;
 };

@@ -8,12 +8,19 @@
 #include "util/types.hpp"
 
 struct SDL_Texture;
-class Entity;
 class Layer;
 
 class RenderHandler
 {
    public:
+	RenderHandler() = default;
+	~RenderHandler() = default;
+
+	RenderHandler(const RenderHandler &) = delete;
+	RenderHandler &operator=(const RenderHandler &) = delete;
+	RenderHandler(RenderHandler &&) = delete;
+	RenderHandler &operator=(RenderHandler &&) = delete;
+	
 	struct RenderJob
 	{
 		Rect rect;

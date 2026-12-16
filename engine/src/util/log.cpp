@@ -1,11 +1,12 @@
 #include "util/log.hpp"
 
-#include <chrono>
+#include <ctime>
 #include <filesystem>
-#include <format>
 #include <fstream>
+#include <iomanip>
 #include <ios>
 #include <iostream>
+#include <sstream>
 
 namespace
 {
@@ -16,45 +17,40 @@ std::string getTypeString(dauigi::log::LogType type)
 {
     switch (type)
     {
-        case dauigi::log::LogType::Debug:
-            return "Debug";
-        case dauigi::log::LogType::Info:
-            return "Info";
-        case dauigi::log::LogType::Warning:
-            return "Warning";
-        case dauigi::log::LogType::Error:
-            return "Error";
+        case dauigi::log::LogType::Debug:   return "Debug";
+        case dauigi::log::LogType::Info:    return "Info";
+        case dauigi::log::LogType::Warning: return "Warning";
+        case dauigi::log::LogType::Error:   return "Error";
     }
-    return "UNKNOW";
+    return "UNKNOWN";
+}
+
+std::string timestamp(const char *format)
+{
+    std::time_t now = std::time(nullptr);
+    std::ostringstream out;
+    out << std::put_time(std::localtime(&now), format);
+    return out.str();
 }
 
 void setup()
 {
-    auto now = std::chrono::floor<std::chrono::seconds>(
-        std::chrono::current_zone()->to_local(std::chrono::system_clock::now()));
-
     std::error_code ec;
     std::filesystem::create_directories("logs", ec);
-    if (ec)
-    {
-        std::cout << ec.message() << "\n";
-    }
+    if (ec) std::cout << ec.message() << "\n";
 
-    logFilePath = std::format("logs/{:%Y-%m-%d_%H-%M-%S}.txt", now);
+    logFilePath = "logs/" + timestamp("%Y-%m-%d_%H-%M-%S") + ".txt";
 }
 }  // namespace
 
 void dauigi::log::Log(LogType type, std::string string)
 {
-    auto now = std::chrono::floor<std::chrono::seconds>(
-        std::chrono::current_zone()->to_local(std::chrono::system_clock::now()));
-        
-    if (logFilePath.empty())
-        setup();
+    if (logFilePath.empty()) setup();
 
     logFile.open(logFilePath, std::ios::app);
 
-    std::string logEntry = std::format("[{:%H:%M:%S}] {}: {}\n", now, getTypeString(type), string);
+    std::string logEntry =
+        "[" + timestamp("%H:%M:%S") + "] " + getTypeString(type) + ": " + string + "\n";
     logFile << logEntry;
     std::cout << logEntry;
 

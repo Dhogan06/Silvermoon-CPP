@@ -23,11 +23,10 @@ Color color = { 255, 255, 255, 255 };
 void loadText()
 {
 	GameEngine &ge = GameEngine::get();
-	Silvermoon &sm = Silvermoon::get();
 	{
 		std::string text_raw = "Silvermoon";
 
-		Font *font = ge.getAssetHandler()->getAs<Font>(sm.getFonts()->pixelify48);
+		Font *font = ge.getAssetHandler()->getAs<Font>(fonts.pixelify48);
 		if (!font)
 		{
 			std::cerr << "Error: Font could not be found!" << std::endl
@@ -41,7 +40,7 @@ void loadText()
 	{
 		std::string text_raw = "Created by: Dhogan06";
 
-		Font *font = ge.getAssetHandler()->getAs<Font>(sm.getFonts()->pixelify12);
+		Font *font = ge.getAssetHandler()->getAs<Font>(fonts.pixelify12);
 		if (!font)
 		{
 			std::cerr << "Error: Font could not be found!" << std::endl
@@ -55,7 +54,7 @@ void loadText()
 	{
 		std::string text_raw = "Press Space to Start!";
 
-		Font *font = ge.getAssetHandler()->getAs<Font>(sm.getFonts()->pixelify24);
+		Font *font = ge.getAssetHandler()->getAs<Font>(fonts.pixelify24);
 		if (!font)
 		{
 			std::cerr << "Error: Font could not be found!" << std::endl
@@ -84,8 +83,8 @@ void StartMenu::load()
 	keybind.onKeyUp = [this]()
 	{
 		LayerHandler *lh = GameEngine::get().getLayerHandler();
-		lh->disableLayer(getFirstWithName(lh->begin(), lh->end(), START_MENU_N)->get());
-		lh->enableLayer(getFirstWithName(lh->begin(), lh->end(), TUTORIAL_0_N)->get());
+		lh->disableLayer(dauigi::identity::getFirstWithName(lh->begin(), lh->end(), START_MENU_N)->get());
+		lh->enableLayer(dauigi::identity::getFirstWithName(lh->begin(), lh->end(), TUTORIAL_0_N)->get());
 	};
 	ge.getKeybindHandler()->addKeybind(
 		std::make_unique<KeybindHandler::Keybind>(std::move(keybind)));

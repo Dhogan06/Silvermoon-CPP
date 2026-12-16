@@ -1,33 +1,44 @@
 #include "entity/entity.hpp"
 
-#include <algorithm>
+#include <cstddef>
+#include <memory>
 
 #include "entity/component/component.hpp"
 
-void Entity::load() {}
-void Entity::unload() {}
+Entity::Entity(Layer &parentLayer)
+    : m_parentLayer(parentLayer)
+{
+}
+Entity::~Entity()
+{
+    unload();
+}
+
+void Entity::load()
+{
+    if (m_loaded)
+        return;
+    m_loaded = true;
+    for (std::size_t i = 0; i < m_components.size(); ++i)
+        m_components[i]->load();
+}
+void Entity::unload() noexcept
+{
+    if (!m_loaded)
+        return;
+    for (std::size_t i = 0; i < m_components.size(); ++i)
+        m_components[i]->unload();
+    m_loaded = false;
+}
 
 void Entity::update(double deltaTime)
 {
-    for (std::unique_ptr<Component> &c : m_components)
-        c->update(deltaTime);
+    for (std::size_t i = 0; i < m_components.size(); ++i)
+        m_components[i]->update(deltaTime);
 }
 
 void Entity::render()
 {
-    for (std::unique_ptr<Component> &c : m_components)
-        c->render();
-}
-
-void Entity::addComponent(std::unique_ptr<Component> component)
-{
-    if (std::any_of(
-            m_components.begin(), m_components.end(),
-            [&component](const std::unique_ptr<Component> &c) { return c == component; }))
-    {
-        // TODO: Handle when component does exist.
-        return;
-    }
-    component->load();
-    m_components.push_back(std::move(component));
+    for (std::size_t i = 0; i < m_components.size(); ++i)
+        m_components[i]->render();
 }

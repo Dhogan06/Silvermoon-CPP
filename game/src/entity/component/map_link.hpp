@@ -1,11 +1,12 @@
 #pragma once
 
-#include "entity/entity.hpp"
+#include <string>
+#include "entity/component/component.hpp"
 
-class MapLink : public Entity
+class MapLink final : public Component
 {
    public:
-    MapLink(std::string destination);
+    MapLink(Entity &entity, std::string destination);
     ~MapLink() = default;
 
     void load() override;
@@ -14,5 +15,6 @@ class MapLink : public Entity
     void render() override;
 
    private:
+    int m_timer = 0;
     std::string m_destination = "";
 };

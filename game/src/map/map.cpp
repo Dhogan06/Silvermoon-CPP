@@ -16,13 +16,9 @@
 #include <string>
 #include <vector>
 
-#include "entity/component/transform.hpp"
-#include "entity/map_link.hpp"
-#include "entity/map_object.hpp"
 #include "game_engine.hpp"
 #include "layer/layer.hpp"
 #include "map/tileset.hpp"
-#include "util/names.hpp"
 #include "util/texture.hpp"
 
 using json = nlohmann::json;
@@ -109,33 +105,33 @@ SDL_Texture *proccessDynamicLayer(
     SDL_Texture *texture;
 }
 
-void createMapLink(mapdata::ObjectData objData, Layer *parentLayer)
-{
-    std::unique_ptr<MapLink> mapLink =
-        std::make_unique<MapLink>(objData.properties.value("destination", "none"));
-    mapLink->setParentLayer(parentLayer);
-    Transform *transform = mapLink->getComponent<Transform>();
-    transform->setRect({ objData.x, objData.y, objData.width, objData.height });
-    parentLayer->addEntity(std::move(mapLink));
-}
+// void createMapLink(mapdata::ObjectData objData, Layer *parentLayer)
+// {
+//     std::unique_ptr<MapLink> mapLink =
+//         std::make_unique<MapLink>(objData.properties.value("destination", "none"));
+//     mapLink->setParentLayer(parentLayer);
+//     Transform *transform = mapLink->getComponent<Transform>();
+//     transform->setRect({ objData.x, objData.y, objData.width, objData.height });
+//     parentLayer->addEntity(std::move(mapLink));
+// }
 
 void processObjectLayer(mapdata::LayerData layer, Layer *parentLayer)
 {
-    for (mapdata::ObjectData objData : layer.objects)
-    {
-        if (objData.type == MAP_LINK_TY)
-        {
-            createMapLink(objData, parentLayer);
-        }
-        std::unique_ptr<MapObject> newObj = std::make_unique<MapObject>(objData.properties);
-        Transform *newObjTransform = newObj->getComponent<Transform>();
-        float x = objData.x, y = objData.y, width = objData.width, height = objData.height;
-        std::string name = objData.name, type = objData.type;
-        newObjTransform->setRect({ x, y, width, height });
-        newObj->name = name;
-        newObj->type = type;
-        parentLayer->addEntity(std::move(newObj));
-    }
+    // for (mapdata::ObjectData objData : layer.objects)
+    // {
+    //     // if (objData.type == MAP_LINK_TY)
+    //     // {
+    //     //     createMapLink(objData, parentLayer);
+    //     // }
+    //     std::unique_ptr<MapObject> newObj = std::make_unique<MapObject>(objData.properties);
+    //     Transform *newObjTransform = newObj->getComponent<Transform>();
+    //     float x = objData.x, y = objData.y, width = objData.width, height = objData.height;
+    //     std::string name = objData.name, type = objData.type;
+    //     newObjTransform->setRect({ x, y, width, height });
+    //     newObj->name = name;
+    //     newObj->type = type;
+    //     parentLayer->addEntity(std::move(newObj));
+    // }
     return;
 }
 

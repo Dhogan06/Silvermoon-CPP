@@ -7,6 +7,14 @@
 class KeybindHandler
 {
    public:
+	KeybindHandler() = default;
+	~KeybindHandler() = default;
+
+	KeybindHandler(const KeybindHandler &) = delete;
+	KeybindHandler &operator=(const KeybindHandler &) = delete;
+	KeybindHandler(KeybindHandler &&) = delete;
+	KeybindHandler &operator=(KeybindHandler &&) = delete;
+
 	struct Keybind
 	{
 		uint32_t key;

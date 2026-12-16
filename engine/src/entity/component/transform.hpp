@@ -2,31 +2,21 @@
 
 #include "entity/component/component.hpp"
 #include "util/rect.hpp"
-#include "util/vector2.hpp"
 
-/**
- * @brief A component for an entity that contains the position and size.
- * 
- */
-class Transform : public Component
+class Transform final : public Component
 {
    public:
-	Transform(Entity *entity)
-		: Component(entity)
-	{
-	}
-	void load() override {}
-	void unload() override {}
-	void update(double deltaTime) override {}
-	void render() override {}
+	Transform(Entity &entity);
+	explicit Transform(Entity &entity, const Rect &rect);
+	~Transform() = default;
 
-	inline Rect *getRect() { return &m_rect; }
-	inline void setRect(Rect rect) { m_rect = rect; }
+	void load() override;
+	void unload() override;
+	void update(double deltaTime) override;
+	void render() override;
 
-	inline Vector2 *getSpeed() { return &m_speed; }
-	inline void setSpeed(Vector2 speed) { m_speed = speed; }
+	inline Rect &getRect() { return m_rect; }
 
    private:
 	Rect m_rect{ 0, 0, 0, 0 };
-	Vector2 m_speed{ 0, 0 };
 };

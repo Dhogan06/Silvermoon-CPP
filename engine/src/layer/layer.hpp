@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 #include <memory>
 
 #include "entity/entity.hpp"
@@ -8,10 +7,9 @@
 #include "util/identity.hpp"
 #include "util/rect.hpp"
 #include "util/vector2.hpp"
+#include "util/types.hpp"
 
-using LayerZIndex = uint8_t;
-
-class Layer : public Identity
+class Layer : public dauigi::identity::Identity
 {
    public:
 	explicit Layer(LayerZIndex zIndex)
@@ -25,6 +23,7 @@ class Layer : public Identity
 		, m_yOrdered(yOrdered)
 	{
 	}
+	
 	virtual ~Layer() = default;
 	virtual void load();
 	virtual void unload();

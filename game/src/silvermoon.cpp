@@ -1,36 +1,29 @@
 #include "silvermoon.hpp"
 
 #include <cstdint>
-#include <iostream>
+#include <memory>
 
-#include "SDL3_mixer/SDL_mixer.h"
+#include "entity/component/player_input.hpp"
+#include "entity/component/render.hpp"
+#include "entity/component/transform.hpp"
+#include "entity/entity.hpp"
 #include "game_engine.hpp"
 #include "handler/layer_handler.hpp"
-#include "layer/hud.hpp"
 #include "layer/start_menu.hpp"
 #include "layer/tutorial_0.hpp"
 #include "layer/tutorial_1.hpp"
 #include "metadata.hpp"
-#include "util/audio.hpp"
+#include "util/color.hpp"
 #include "util/identity.hpp"
+#include "util/log.hpp"
 #include "util/names.hpp"
-#include "util/types.hpp"
-
-struct
-{
-    AssetID id1 = 0;
-    AssetID id2 = 0;
-} music;
-
-MIX_Track *track;
-
-void initLayers() {}
+#include "util/rect.hpp"
 
 uint8_t init()
 {
     if (GameEngine::get().init(SILVERMOON_NAME) != 0)
     {
-        std::cerr << "Error: Failed to create GameEngine!" << std::endl;
+        dauigi::log::Log(dauigi::log::LogType::Error, "Couldn't initialize game engine!");
         return -1;
     }
 
@@ -38,11 +31,11 @@ uint8_t init()
     LayerHandler *layerHandler = ge.getLayerHandler();
 
     // Load fonts
-    Silvermoon::get().getFonts()->pixelify12 =
+    fonts.pixelify12 =
         ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 12));
-    Silvermoon::get().getFonts()->pixelify24 =
+    fonts.pixelify24 =
         ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 24));
-    Silvermoon::get().getFonts()->pixelify48 =
+    fonts.pixelify48 =
         ge.getAssetHandler()->add(Font::fromFile("assets/fonts/PixelifySans-Regular.ttf", 48));
 
     // Load Music
@@ -56,10 +49,19 @@ uint8_t init()
     layerHandler->registerLayer(std::make_unique<StartMenu>());
     layerHandler->registerLayer(std::make_unique<Tutorial_0>());
     layerHandler->registerLayer(std::make_unique<Tutorial_1>());
-    layerHandler->registerLayer(std::make_unique<HUD>());
 
     layerHandler->enableLayer(
-        getFirstWithName(layerHandler->begin(), layerHandler->end(), START_MENU_N)->get());
+        dauigi::identity::getFirstWithName(layerHandler->begin(), layerHandler->end(), START_MENU_N)->get());
 
     return 0;
+}
+
+std::unique_ptr<Entity> createPlayer(Layer &parentLayer)
+{
+    std::unique_ptr<Entity> player = std::make_unique<Entity>(parentLayer);
+    player->addComponent<Transform>(Rect{0, 0, 32, 32});
+    player->addComponent<Render>(Color{255, 0, 0, 255});
+    player->addComponent<PlayerInput>();
+    player->name = PLAYER_N;
+    return std::move(player);
 }

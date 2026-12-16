@@ -1,39 +1,48 @@
 #include "handler/asset_handler.hpp"
 
-#include <iostream>
+#include <format>
 
+#include "util/log.hpp"
 #include "util/types.hpp"
 
-void AssetHandler::unload()
+namespace
 {
-	m_assets.clear();
+AssetID counter;
 }
+
+void AssetHandler::unload()
+{ m_assets.clear(); }
 
 AssetID AssetHandler::add(Asset asset)
 {
-	m_counter++;
+    counter++;
 
-	auto [it, inserted] = m_assets.emplace(m_counter, std::move(asset));
-	if (!inserted)
-	{
-		std::cerr << "Error: Asset ID " << m_counter << " already exists!" << std::endl;
-		return 0;
-	}
+    auto [it, inserted] = m_assets.emplace(counter, std::move(asset));
+    if (!inserted)
+    {
+        dauigi::log::Log(
+            dauigi::log::LogType::Error,
+            std::format("Failed to add asset '{}' into map.", counter));
+        return 0;
+    }
 
-	std::cout << "Asset added: id=" << m_counter << " total=" << m_assets.size() << std::endl;
+    dauigi::log::Log(
+        dauigi::log::LogType::Info,
+        std::format("Asset added: id={} total={} \n", counter, m_assets.size()));
 
-	return m_counter;
+    return counter;
 }
 
 void AssetHandler::remove(AssetID id)
 {
-	std::cout << "Removing asset: " << id << std::endl;
-	m_assets.erase(id);
+    dauigi::log::Log(dauigi::log::LogType::Info, std::format("Removing asset: id={}", id));
+    m_assets.erase(id);
 }
 
 Asset *AssetHandler::get(AssetID id)
 {
-	auto it = m_assets.find(id);
-	if (it == m_assets.end()) return nullptr;
-	return &it->second;
+    auto it = m_assets.find(id);
+    if (it == m_assets.end())
+        return nullptr;
+    return &it->second;
 }

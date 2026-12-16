@@ -1,0 +1,18 @@
+[11:49:03] Info: SDL video initalized!
+[11:49:03] Info: TTF initalized!
+[11:49:03] Info: MIX initalized!
+[11:49:03] Info: Window created!
+[11:49:04] Info: Renderer created!
+[11:49:04] Info: Renderer vsync set!
+[11:49:04] Info: Text engine created!
+[11:49:04] Info: Mixer Created!
+[11:49:04] Info: Asset added: id=1 total=1 
+
+[11:49:04] Info: Asset added: id=2 total=2 
+
+[11:49:04] Info: Asset added: id=3 total=3 
+
+[11:49:04] Info: Asset added: id=4 total=4 
+
+[11:49:04] Info: Asset added: id=5 total=5 
+

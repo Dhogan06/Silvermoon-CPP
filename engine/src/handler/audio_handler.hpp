@@ -12,6 +12,11 @@ class AudioHandler
 	AudioHandler() = default;
 	~AudioHandler() = default;
 
+	AudioHandler(const AudioHandler &) = delete;
+	AudioHandler &operator=(const AudioHandler &) = delete;
+	AudioHandler(AudioHandler &&) = delete;
+	AudioHandler &operator=(AudioHandler &&) = delete;
+
 	void unload();
 
 	void play(AssetID audio);

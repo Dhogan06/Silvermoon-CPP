@@ -12,6 +12,7 @@ FetchContent_MakeAvailable(googletest)
 # Engine tests only: anything that needs Player etc. belongs to the game's tests.
 add_executable(dauigi_engine_tests
     # entity_handler_tests.cpp
+    util_tests.cpp
 )
 target_link_libraries(dauigi_engine_tests PRIVATE Dauigi::Engine GTest::gtest_main)
 

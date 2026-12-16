@@ -13,6 +13,8 @@ target_sources(DauigiEngine
         handler/render_handler.cpp
         # Entity
         entity/entity.cpp
+        entity/component/transform.cpp
+        entity/component/render.cpp
         # util
         util/audio.cpp
         util/font.cpp
